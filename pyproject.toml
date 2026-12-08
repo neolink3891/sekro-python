@@ -1,0 +1,37 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "sekro"
+version = "0.0.1"
+description = "Official Python SDK for the Sekro Business API."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "BlackHawk Technologies Ltd" }]
+keywords = ["sekro", "sdk", "business", "verification", "end-to-end encryption"]
+classifiers = [
+    "Development Status :: 1 - Planning",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Homepage = "https://github.com/neolink3891/sekro-python"
+Repository = "https://github.com/neolink3891/sekro-python"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sekro"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src/sekro", "README.md", "LICENSE", "pyproject.toml"]

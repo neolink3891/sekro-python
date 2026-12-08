@@ -22,3 +22,8 @@ htmlcov/
 
 .logos/
 
+
+# Build output
+dist/
+build/
+*.whl
