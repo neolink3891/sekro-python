@@ -235,7 +235,7 @@ Sekro-Signature: t=1765185600,v1=<hex HMAC>[,v1=<hex HMAC with the previous secr
 v1 = hex(HMAC-SHA256(key = UTF-8(secret), msg = ASCII(t) ‖ "." ‖ raw body))
 ```
 
-`secret` is the whole signing secret string (`whsec_` + 43 base64url characters), `t` the Unix time in seconds when
+`secret` is the whole signing secret string (`skwh_` + 43 base64url characters), `t` the Unix time in seconds when
 this attempt was signed. During a secret rotation (24 hours) Sekro sends a second `v1` made with the previous secret.
 
 The receiver:

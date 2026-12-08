@@ -16,7 +16,7 @@ from sekro.crypto._ec import b64encode, private_raw
 from .conftest import API_KEY, BUSINESS_ID, FakeAPI, User, error_response, ref_of
 
 SECRET_TEXT = "the secret order details 4242"
-SIGNING_SECRET = "whsec_" + "Z" * 43
+SIGNING_SECRET = "skwh_" + "Z" * 43
 
 
 def _forbidden(key: MessagingKey) -> list[str]:

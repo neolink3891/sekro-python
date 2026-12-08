@@ -15,6 +15,7 @@ Integrator-agnostic: the businesses and customers below are fictional.
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import json
 import struct
@@ -710,8 +711,9 @@ def build_business_messages() -> dict[str, Any]:
 
 
 def build_webhook_signature() -> dict[str, Any]:
-    secret = "whsec_" + "Q2hhbmdlTWVJbkNJLW5vdC1hLXJlYWwtc2VjcmV0LTAx"[:43]
-    previous = "whsec_" + "UHJldmlvdXNTZWNyZXQtYWxzby1ub3QtcmVhbC0wMDAx"[:43]
+    # Obviously fake: 32 readable bytes, base64url (43 characters) after the `skwh_` prefix.
+    secret = "skwh_" + base64.urlsafe_b64encode(b"FAKE-sekro-webhook-test-secret!!").rstrip(b"=").decode()
+    previous = "skwh_" + base64.urlsafe_b64encode(b"FAKE-previous-webhook-secret-002").rstrip(b"=").decode()
     body = json.dumps(
         {
             "id": "evt_01JEXAMPLE0000000000000001",
@@ -796,6 +798,12 @@ def write(path: Path, data: dict[str, Any]) -> None:
 
 
 def main() -> None:
+    """``make_vectors.py`` writes both files; ``make_vectors.py webhook`` only webhook_signature.json. Never regenerate
+    business_messages.json casually: its ECDSA signatures are randomised and the apps copy it byte for byte."""
+    if sys.argv[1:] == ["webhook"]:
+        write(VECTORS / "webhook_signature.json", build_webhook_signature())
+        print("wrote", VECTORS / "webhook_signature.json")
+        return
     # Self-checks before writing: the deterministic keys are valid, the accounts are the apps'.
     for user in ("alice", "bob", "carol"):
         a = ACCOUNTS[user]

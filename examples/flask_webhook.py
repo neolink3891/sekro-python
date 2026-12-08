@@ -1,7 +1,7 @@
 """A webhook endpoint in Flask: verify, decrypt the seller's reply, answer 200 quickly.
 
     pip install sekro flask
-    SEKRO_WEBHOOK_SECRET=whsec_… SEKRO_API_KEY=… SEKRO_BUSINESS_ID=… SEKRO_MESSAGING_KEY_FILE=… \\
+    SEKRO_WEBHOOK_SECRET=skwh_… SEKRO_API_KEY=… SEKRO_BUSINESS_ID=… SEKRO_MESSAGING_KEY_FILE=… \\
         flask --app flask_webhook run --port 8000
 """
 

@@ -16,7 +16,7 @@ from sekro.crypto._ec import b64encode
 from .conftest import FakeAPI, User
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
-SECRET = "whsec_" + "E" * 43
+SECRET = "skwh_" + "E" * 43
 
 
 def _shop_module() -> Any:

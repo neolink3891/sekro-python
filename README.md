@@ -82,7 +82,7 @@ same `client_message_id`. Pass `in_reply_to=event` (a `MessageReceived`) to answ
 ### 3. Receive replies: webhooks
 
 Set the webhook URL in the Business Suite (webhooks are configured there only); you get a signing secret
-(`whsec_…`) once.
+(`skwh_…`) once.
 
 ```python
 from sekro import ConsentRevoked, MessageDecryptionError, MessageReceived, WebhookError

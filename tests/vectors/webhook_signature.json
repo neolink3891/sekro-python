@@ -1,67 +1,67 @@
 {
  "format": "sekro-webhook-signature-v1",
  "notes": "Sekro-Signature = t=<t>,v1=<hex HMAC-SHA256(key = UTF-8(secret), msg = ASCII(t) ‖ '.' ‖ raw body)>[,v1=<the same with the previous secret>]. Receivers accept |now − t| ≤ 300 s, either v1.",
- "secret": "whsec_Q2hhbmdlTWVJbkNJLW5vdC1hLXJlYWwtc2VjcmV0LTA",
- "previous_secret": "whsec_UHJldmlvdXNTZWNyZXQtYWxzby1ub3QtcmVhbC0wMDA",
+ "secret": "skwh_RkFLRS1zZWtyby13ZWJob29rLXRlc3Qtc2VjcmV0ISE",
+ "previous_secret": "skwh_RkFLRS1wcmV2aW91cy13ZWJob29rLXNlY3JldC0wMDI",
  "t": 1765185600,
  "body": "{\"id\":\"evt_01JEXAMPLE0000000000000001\",\"type\":\"webhook.test\",\"created_at\":\"2026-12-08T09:20:00Z\",\"api_version\":1,\"data\":{\"message\":\"This is a test event from Sekro.\"}}",
  "signed_payload_hex": "313736353138353630302e7b226964223a226576745f30314a4558414d504c4530303030303030303030303030303031222c2274797065223a22776562686f6f6b2e74657374222c22637265617465645f6174223a22323032362d31322d30385430393a32303a30305a222c226170695f76657273696f6e223a312c2264617461223a7b226d657373616765223a225468697320697320612074657374206576656e742066726f6d2053656b726f2e227d7d",
- "v1": "1ff2b05fe22701d95a56831e3d743d78ee99104694127371bb69c5a0657b81d0",
- "v1_previous": "452b6f5444dced8d806c51f149b5d3ca463140cd55d2f3a2816e2281e51ef96d",
- "header": "t=1765185600,v1=1ff2b05fe22701d95a56831e3d743d78ee99104694127371bb69c5a0657b81d0",
- "header_during_rotation": "t=1765185600,v1=1ff2b05fe22701d95a56831e3d743d78ee99104694127371bb69c5a0657b81d0,v1=452b6f5444dced8d806c51f149b5d3ca463140cd55d2f3a2816e2281e51ef96d",
+ "v1": "48e9a47aeb345fd7e0974c1a895ca1d916b1bc73429906411919649b26e150d8",
+ "v1_previous": "372d9a053b510089b6fd61f550940d3e2b9bc90aa81ec14e8cc302ec4df9cfe4",
+ "header": "t=1765185600,v1=48e9a47aeb345fd7e0974c1a895ca1d916b1bc73429906411919649b26e150d8",
+ "header_during_rotation": "t=1765185600,v1=48e9a47aeb345fd7e0974c1a895ca1d916b1bc73429906411919649b26e150d8,v1=372d9a053b510089b6fd61f550940d3e2b9bc90aa81ec14e8cc302ec4df9cfe4",
  "verify": [
   {
    "name": "valid",
-   "header": "t=1765185600,v1=1ff2b05fe22701d95a56831e3d743d78ee99104694127371bb69c5a0657b81d0",
+   "header": "t=1765185600,v1=48e9a47aeb345fd7e0974c1a895ca1d916b1bc73429906411919649b26e150d8",
    "now": 1765185600,
    "result": "ok"
   },
   {
    "name": "valid, 300 s later",
-   "header": "t=1765185600,v1=1ff2b05fe22701d95a56831e3d743d78ee99104694127371bb69c5a0657b81d0",
+   "header": "t=1765185600,v1=48e9a47aeb345fd7e0974c1a895ca1d916b1bc73429906411919649b26e150d8",
    "now": 1765185900,
    "result": "ok"
   },
   {
    "name": "valid, 300 s early (clock skew)",
-   "header": "t=1765185600,v1=1ff2b05fe22701d95a56831e3d743d78ee99104694127371bb69c5a0657b81d0",
+   "header": "t=1765185600,v1=48e9a47aeb345fd7e0974c1a895ca1d916b1bc73429906411919649b26e150d8",
    "now": 1765185300,
    "result": "ok"
   },
   {
    "name": "301 s old",
-   "header": "t=1765185600,v1=1ff2b05fe22701d95a56831e3d743d78ee99104694127371bb69c5a0657b81d0",
+   "header": "t=1765185600,v1=48e9a47aeb345fd7e0974c1a895ca1d916b1bc73429906411919649b26e150d8",
    "now": 1765185901,
    "result": "timestamp"
   },
   {
    "name": "301 s in the future",
-   "header": "t=1765185600,v1=1ff2b05fe22701d95a56831e3d743d78ee99104694127371bb69c5a0657b81d0",
+   "header": "t=1765185600,v1=48e9a47aeb345fd7e0974c1a895ca1d916b1bc73429906411919649b26e150d8",
    "now": 1765185299,
    "result": "timestamp"
   },
   {
    "name": "rotation: both signatures",
-   "header": "t=1765185600,v1=1ff2b05fe22701d95a56831e3d743d78ee99104694127371bb69c5a0657b81d0,v1=452b6f5444dced8d806c51f149b5d3ca463140cd55d2f3a2816e2281e51ef96d",
+   "header": "t=1765185600,v1=48e9a47aeb345fd7e0974c1a895ca1d916b1bc73429906411919649b26e150d8,v1=372d9a053b510089b6fd61f550940d3e2b9bc90aa81ec14e8cc302ec4df9cfe4",
    "now": 1765185600,
    "result": "ok"
   },
   {
    "name": "signed only with the previous secret (receiver knows only the new one)",
-   "header": "t=1765185600,v1=452b6f5444dced8d806c51f149b5d3ca463140cd55d2f3a2816e2281e51ef96d",
+   "header": "t=1765185600,v1=372d9a053b510089b6fd61f550940d3e2b9bc90aa81ec14e8cc302ec4df9cfe4",
    "now": 1765185600,
    "result": "signature"
   },
   {
    "name": "body changed",
-   "header": "t=1765185600,v1=1d47e55c89080a7f75c430be6ff42c9ec527924bdb0e93da877020404e937dca",
+   "header": "t=1765185600,v1=e95d7c21d7d427c47ecfa4741f59ee12c118f8bb2f7f98a02b1ea07f8ad594ae",
    "now": 1765185600,
    "result": "signature"
   },
   {
    "name": "timestamp changed",
-   "header": "t=1765185601,v1=1ff2b05fe22701d95a56831e3d743d78ee99104694127371bb69c5a0657b81d0",
+   "header": "t=1765185601,v1=48e9a47aeb345fd7e0974c1a895ca1d916b1bc73429906411919649b26e150d8",
    "now": 1765185600,
    "result": "signature"
   },
@@ -73,13 +73,13 @@
   },
   {
    "name": "no t",
-   "header": "v1=1ff2b05fe22701d95a56831e3d743d78ee99104694127371bb69c5a0657b81d0",
+   "header": "v1=48e9a47aeb345fd7e0974c1a895ca1d916b1bc73429906411919649b26e150d8",
    "now": 1765185600,
    "result": "signature"
   },
   {
    "name": "unknown scheme ignored",
-   "header": "t=1765185600,v0=abc,v1=1ff2b05fe22701d95a56831e3d743d78ee99104694127371bb69c5a0657b81d0",
+   "header": "t=1765185600,v0=abc,v1=48e9a47aeb345fd7e0974c1a895ca1d916b1bc73429906411919649b26e150d8",
    "now": 1765185600,
    "result": "ok"
   }

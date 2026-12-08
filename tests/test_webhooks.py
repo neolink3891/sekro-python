@@ -35,8 +35,8 @@ from sekro.crypto._ec import b64encode
 
 from .conftest import BUSINESS_ID, User, load
 
-SECRET = "whsec_" + "A" * 43
-PREVIOUS = "whsec_" + "B" * 43
+SECRET = "skwh_" + "A" * 43
+PREVIOUS = "skwh_" + "B" * 43
 W = load("webhook_signature.json")
 
 
@@ -129,7 +129,7 @@ def test_header_lookup_is_case_insensitive() -> None:
 
 def test_bad_signatures() -> None:
     event = {"id": "evt_1", "type": "webhook.test", "created_at": "2026-12-08T10:00:00Z", "api_version": 1, "data": {}}
-    headers, body = deliver(event, secret="whsec_wrong")
+    headers, body = deliver(event, secret="skwh_wrong")
     with pytest.raises(WebhookSignatureError):
         webhooks.parse(headers, body, SECRET)
     headers, body = deliver(event)

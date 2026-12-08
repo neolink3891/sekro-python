@@ -1,7 +1,7 @@
 """A webhook endpoint in FastAPI: verify, decrypt the seller's reply, answer 200 quickly.
 
     pip install sekro fastapi uvicorn
-    SEKRO_WEBHOOK_SECRET=whsec_… SEKRO_API_KEY=… SEKRO_BUSINESS_ID=… SEKRO_MESSAGING_KEY_FILE=… \\
+    SEKRO_WEBHOOK_SECRET=skwh_… SEKRO_API_KEY=… SEKRO_BUSINESS_ID=… SEKRO_MESSAGING_KEY_FILE=… \\
         uvicorn fastapi_webhook:app --port 8000
 """
 
