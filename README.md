@@ -5,8 +5,8 @@ The official Python SDK for the **Sekro Business API**: verify that a customer o
 leave your server, and the user's never leave their phone.
 
 - Python ≥ 3.10, typed (`py.typed`), dependencies: `cryptography` and `httpx` only.
-- Message format, for other languages: [`docs/MESSAGE_FORMAT.md`](docs/MESSAGE_FORMAT.md), with test vectors in
-  [`tests/vectors/`](tests/vectors/).
+- Message format, for other languages: [`docs/MESSAGE_FORMAT.md`](docs/MESSAGE_FORMAT.md) and the envelope it travels
+  in, [`docs/ENVELOPE.md`](docs/ENVELOPE.md), with test vectors in [`tests/vectors/`](tests/vectors/).
 
 ```bash
 pip install sekro

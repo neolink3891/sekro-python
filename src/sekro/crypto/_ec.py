@@ -1,4 +1,4 @@
-"""P-256 helpers shared by the formats (STEGO_FORMAT §2, CRYPTO_FORMATS §1–§2)."""
+"""P-256 helpers shared by the formats (docs/ENVELOPE.md §1)."""
 
 from __future__ import annotations
 
@@ -84,7 +84,7 @@ def verify_raw(key: ec.EllipticCurvePublicKey, signature: bytes, message: bytes)
 
 
 def b64encode(data: bytes) -> str:
-    """Standard alphabet with padding, no line breaks (CRYPTO_FORMATS §1)."""
+    """Standard alphabet with padding, no line breaks (docs/ENVELOPE.md §1)."""
     return base64.b64encode(data).decode("ascii")
 
 

@@ -1,4 +1,4 @@
-"""The SKRE v2 envelope (STEGO_FORMAT §4.1–§4.5), byte-for-byte the apps' format.
+"""The SKRE v2 envelope (docs/ENVELOPE.md), byte-for-byte the apps' format.
 
 Layout: ``"SKRE" ‖ 0x02 ‖ suite 0x01 ‖ flags 0x00 ‖ message_id (16) ‖ ephemeral_public_key (65) ‖ recipient_count ‖
 recipients (70 each) ‖ content_nonce (12) ‖ ciphertext_length (4) ‖ ciphertext``. Each recipient entry is
@@ -99,7 +99,7 @@ def seal(
     created_at_ms: int,
     randomness: SealRandomness | None = None,
 ) -> SealedParts:
-    """Seals ``body`` for ``recipients`` and signs it (STEGO_FORMAT §4.2, §4.3, §4.5), ``inner_version`` 0x02."""
+    """Seals ``body`` for ``recipients`` and signs it (docs/ENVELOPE.md §3, §4, §6), ``inner_version`` 0x02."""
     if not 1 <= len(recipients) <= MAX_RECIPIENTS:
         raise ValueError("1…32 recipients")
     rnd = randomness or SealRandomness.fresh(len(recipients))
@@ -242,7 +242,7 @@ def open_inner(data: bytes, ka_privates: Sequence[ec.EllipticCurvePrivateKey]) -
         raise MessageDecryptionError("malformed", "truncated inner plaintext")
     version = inner[0]
     if version == 0x03:
-        # A flags byte follows (STEGO_FORMAT §4.3): flags 0 isn't canonical; no flag is defined for this payload.
+        # A flags byte follows (docs/ENVELOPE.md §4): flags 0 isn't canonical; no flag is defined for this payload.
         if len(inner) < 3 or inner[2] == 0:
             raise MessageDecryptionError("malformed", "inner_version 3 without a flag")
         raise MessageDecryptionError("unsupported", "inner flags aren't supported here")

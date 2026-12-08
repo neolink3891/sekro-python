@@ -49,7 +49,7 @@ def _generator() -> Any:
     return module
 
 
-# ------------------------------------------------------------------------------------- apps (records.json)
+# --------------------------------------------------------------------- apps (apps_records_v2.json, ENVELOPE.md §8)
 
 
 def _account_ka(name: str) -> Any:

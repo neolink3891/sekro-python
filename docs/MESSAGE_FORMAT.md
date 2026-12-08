@@ -96,59 +96,16 @@ The registration body (`POST /v1/messaging/keys`, or pasted in the Business Suit
 
 ## 5. The envelope (SKRE v2)
 
-The same envelope as every Sekro message. Layout:
+Business messages travel in the same envelope as every Sekro message, specified byte for byte in
+[`ENVELOPE.md`](ENVELOPE.md): its layout, sealing, inner plaintext (`payload_type`, `created_at_ms`,
+`sender_sig_key_id`, `sender_user_id`, `body`, `signature`), opening and error reasons. For business messages:
 
-| Offset | Size | Field | Notes |
-|---|---|---|---|
-| 0 | 4 | `magic` | ASCII `SKRE` |
-| 4 | 1 | `version` | `0x02` |
-| 5 | 1 | `suite` | `0x01` = P-256 ECDH / HKDF-SHA256 / AES-256-GCM / ECDSA-P256-SHA256 |
-| 6 | 1 | `flags` | `0x00` |
-| 7 | 16 | `message_id` | random |
-| 23 | 65 | `ephemeral_public_key` | X9.63, fresh per envelope |
-| 88 | 1 | `recipient_count` | 1…32 (business messages: exactly 2) |
-| 89 | 70 × n | `recipients[]` | `key_version` (2) ‖ `recipient_hint` (8) ‖ `wrap_nonce` (12) ‖ `wrapped_cek` (48) |
-| … | 12 | `content_nonce` | random |
-| … | 4 | `ciphertext_length` | = len(inner) + 16 |
-| … | L | `ciphertext` | AES-256-GCM(inner) ‖ tag |
-
-`header_prefix` = bytes `[0, 88)`; `header_full` = everything before `ciphertext`.
-
-**Key wrapping.** A random 32-byte content key `CEK`. For each recipient KA public key `R` (X9.63) with version `v`:
-
-```
-Z       = ECDH(ephemeral_private, R)
-salt    = message_id
-ctx     = ephemeral_public_key (65) ‖ R (65) ‖ u16(v)
-KEK     = HKDF-SHA256(IKM = Z, salt, info = "sekro/v2/kek"  ‖ ctx, L = 32)
-hint    = HKDF-SHA256(IKM = Z, salt, info = "sekro/v2/hint" ‖ ctx, L = 8)
-wrapped = AES-256-GCM(KEK, wrap_nonce, plaintext = CEK, aad = header_prefix)
-ciphertext = AES-256-GCM(CEK, content_nonce, plaintext = inner, aad = header_full)
-```
-
-**Inner plaintext** (`inner_version = 0x02`):
-
-| Size | Field |
-|---|---|
-| 1 | `inner_version` = `0x02` |
-| 1 | `payload_type` (`14` for business messages) |
-| 8 | `created_at_ms` (the sender's clock, Unix ms) |
-| 16 | `sender_sig_key_id` (first 16 bytes of SHA-256 of the signer's SIG x963) |
-| 1 + n | `sender_user_id` (u8 length ‖ UTF-8) |
-| 4 + n | `body` (u32 length ‖ bytes) |
-| 64 | `signature` |
-
-**Signature.**
-
-```
-M         = "sekro/v2/sig" ‖ header_full ‖ inner_without_signature
-signature = ECDSA-P256-SHA256(signer's SIG private key, M)          // raw r ‖ s
-```
-
-**Opening.** Parse; for each recipient entry, derive `hint` with the reader's KA key and the entry's `key_version`; the
-entry whose hint matches is the reader's (none → `not_for_you`). Unwrap the CEK, decrypt the inner plaintext (either
-tag failing → `tampered`). The Python SDK tries each entry's `key_version`, so a business key needn't know its own
-version; the apps look only at entries carrying their current version.
+- `recipient_count` is exactly **2**: the user's pairwise KA key (§3) and the business's KA key, each with its
+  `key_version`, so both sides can read what they sent.
+- `payload_type` is `14` and `body` is §6.
+- `sender_user_id` is the business id (business → user) or the `customer_ref` (user → business).
+- The Python SDK tries each entry's `key_version`, so a business key needn't know its own version; the apps look only
+  at entries carrying their current version.
 
 ## 6. Business messages (`payload_type = 14`)
 
@@ -277,5 +234,6 @@ To open a vector as a user, derive their pairwise keys for `business_id` (§3) f
 `v1_previous`, `header`, `header_during_rotation`, and `verify` cases (`header`, `now` → `ok`, `timestamp` or
 `signature`).
 
-The apps' own vector file (`tests/vectors/apps_records_v2.json`, a copy of the apps' `records.json` sections `accounts`
-and `chat_text`) proves this SDK's SKRE v2 code opens what the apps seal.
+[`tests/vectors/apps_records_v2.json`](../tests/vectors/apps_records_v2.json) (three synthetic test accounts and a chat
+text sealed by the Sekro apps; [`ENVELOPE.md` §8](ENVELOPE.md#8-vectors)) proves this SDK's SKRE v2 code opens what the
+apps seal.

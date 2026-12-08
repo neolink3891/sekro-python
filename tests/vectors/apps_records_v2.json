@@ -1,7 +1,7 @@
 {
  "format": "sekro-v2-records",
- "notes": "Server-stored records other than Sekro PNGs (docs/CRYPTO_FORMATS.md). Hex unless the field says base64 (standard alphabet, padded). JSON key order is not significant. ECDSA signatures are randomised: verify, don't reproduce.",
- "copied_from": "Sekro apps repo, docs/test-vectors/v2/records.json (sections accounts and chat_text, unchanged). CRYPTO_FORMATS §8.",
+ "notes": "docs/ENVELOPE.md §8. Hex unless the field says base64 (standard alphabet, padded). JSON key order is not significant. ECDSA signatures are randomised: verify, don't reproduce.",
+ "copied_from": "The Sekro apps' test vectors (sections accounts and chat_text, unchanged): synthetic test accounts and one chat text sealed by the apps.",
  "accounts": {
   "alice": {
    "ka_key_id": "ed68c878cf3a22751be8d60c57edcc7c",
