@@ -1,0 +1,24 @@
+.env
+.DS_Store
+__pycache__/
+*.pyc
+venv/
+demo_data
+jsonlogs/
+secrets/
+*.p8
+
+
+# Python tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.egg-info/
+.venv/
+.env.*
+!.env.example
+
+.logos/
+
