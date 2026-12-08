@@ -1,0 +1,56 @@
+{
+ "format": "sekro-v2-records",
+ "notes": "Server-stored records other than Sekro PNGs (docs/CRYPTO_FORMATS.md). Hex unless the field says base64 (standard alphabet, padded). JSON key order is not significant. ECDSA signatures are randomised: verify, don't reproduce.",
+ "copied_from": "Sekro apps repo, docs/test-vectors/v2/records.json (sections accounts and chat_text, unchanged). CRYPTO_FORMATS §8.",
+ "accounts": {
+  "alice": {
+   "ka_key_id": "ed68c878cf3a22751be8d60c57edcc7c",
+   "ka_private": "f73bd7d79a4b6fea48e502ba4534cd318654c03aea6ebabe4d7f4477c6dae675",
+   "ka_public_key": "BJaho4n90e8YOQFR9Yw+flUexMPY024aGpYPzb7EpyV7bH5yop8BVAfsDSSkEu09Nc/UCsvnnRBtNKhujMxCHcA=",
+   "key_version": 2,
+   "sig_key_id": "cf0c0bc13f4066c6934853191b2efd07",
+   "sig_private": "c19d03479ec2ebe73bdaa0aa214594c111442df706e0b69c49a2f19b8bd39d46",
+   "sig_public_key": "BLjDsL+84CJlPD52kcML9rvHrUuVpBcTyfAIAsd+5DYvySbU2xGRpGJNj7xqiq502YcvRj37GjleZDJa/nlFlXk=",
+   "user_id": "6720f0c0a1b2c3d4e5f60801"
+  },
+  "bob": {
+   "ka_key_id": "6f3b8f41b2fda8ad6fd5b4879cb80ada",
+   "ka_private": "b0a5e6eea5cb447a7dc19890f2c7131c1f5e3b267132ba056319614f9d1167b2",
+   "ka_public_key": "BIbtKe5Sp+abFOHe+Is5l7S4HPk2FaI/QBGcKGs12qp/2absbZWWexSVrmrZ/cbVxJJ1tAfH2CtkpFxt9EPVD04=",
+   "key_version": 1,
+   "sig_key_id": "bc022d97940f2c6149848107128cdba6",
+   "sig_private": "fd1850a438b4484a48ea88e24f5b4b35d3041093d783e5c5d96f19c37c9a2415",
+   "sig_public_key": "BCe15gthCzDCBkpPVyxOTfFG4KK4NmmI3MEbOe1qKN0sKX257m4YJpGTgUb8768HMbpaw12HnWRmhRKcXYPmFiM=",
+   "user_id": "6720f0c0a1b2c3d4e5f60802"
+  },
+  "carol": {
+   "ka_key_id": "5af7f220dbb212459f29df3ea267f18e",
+   "ka_private": "1aaffdd86db751e501772d37f0320b3d8fd61a88181de5915acba93ccb59e402",
+   "ka_public_key": "BCbcMEbAN1cgRmTDq1EFBLR2a0OUplXKMOBDzxvwPTD+8Ne77ftESJv1QpDz9SQuZQk9oGWS03nUMnxzTOMVMrE=",
+   "key_version": 1,
+   "sig_key_id": "b4334be1d6e96077b2696c6843ad855d",
+   "sig_private": "c6051c08520350339a6ee17e4e02ae88cee693f7ad5fdd7fd80e6548520f72fb",
+   "sig_public_key": "BOUiPwaM1uSHexHyjYjDrPZKyVzmZfkRQnZl8ERqwsDLeMQ7Q4Og9NkWTYnodmxBcS5vUmWQHVNlnrB9H+huoJI=",
+   "user_id": "6720f0c0a1b2c3d4e5f60803"
+  }
+ },
+ "chat_text": {
+  "expected_created_at_ms": 1794200000123,
+  "expected_text": "¿Nos vemos a las 7? 🌊 See you",
+  "message": {
+   "envelope": "U0tSRQIBAKeIc7KUzDWmg8sfLflR8ecEn/KJF5P3h9yoABe5DlIp2FNeevByZltxyWnpAohF7oIT6MB8VJGHgCzLXeg5RYCImC82mnsOJew6PO9EFMA2hQIAAWRQwzgA7uQG6OKymIw/EHCOnrSEozCQBCgl8LA9nFAo16NZkgY+wsWqlNZrfsfnpxhIrlgeRJycuatLwfW4H7ktv73mAAIk5ZWbg+LrmIu8M2Q4win5YXOwIQ/TrNXKsl14/RSGuKQYOBs4RDw88/D7vESxkSZumoiHpntqYLscUGzTMiC2XvcMGP39W007z2wAd8SdyQAAAKju3s5S+YH/dhWOSuce3VFrJpywQuwLWjglGIC4+GMlI5rhBK5AmMnVDMal5qJJldBp0/V0JhR7rUkmrU58xlDddQS/p2mkBcs897yZX4mD3onSAF3SCYdDuBq3oHJdN7p3B23kpQg9v63G3iAiJDcIPfN2ZDghONe58Xlr8FulkuetISuoQb//I6o78ComDzIYirnyFm2PVdAqRt1mucjuQZCrJpBqQJ8=",
+   "from_user_id": "6720f0c0a1b2c3d4e5f60801",
+   "kind": "text",
+   "recipient_key_version": 1,
+   "sender_key_version": 2,
+   "to_user_id": "6720f0c0a1b2c3d4e5f60802"
+  },
+  "not_for": [
+   "carol"
+  ],
+  "opens_as": [
+   "bob",
+   "alice"
+  ]
+ }
+}

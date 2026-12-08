@@ -1,0 +1,2 @@
+# Development: the package (editable) with its dev tools. ./venv/bin/pip install -r requirements-dev.txt
+-e .[dev]

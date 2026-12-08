@@ -4,16 +4,20 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sekro"
-version = "0.0.1"
+version = "0.1.0"
 description = "Official Python SDK for the Sekro Business API."
 readme = "README.md"
 requires-python = ">=3.10"
+dependencies = [
+    "cryptography>=42",
+    "httpx>=0.27,<1",
+]
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "BlackHawk Technologies Ltd" }]
 keywords = ["sekro", "sdk", "business", "verification", "end-to-end encryption"]
 classifiers = [
-    "Development Status :: 1 - Planning",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Developers",
     "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
@@ -26,12 +30,49 @@ classifiers = [
     "Typing :: Typed",
 ]
 
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "mypy>=1.10",
+    "ruff>=0.6",
+    "build>=1.2",
+]
+
+[project.scripts]
+sekro = "sekro.cli:main"
+
 [project.urls]
 Homepage = "https://github.com/neolink3891/sekro-python"
 Repository = "https://github.com/neolink3891/sekro-python"
+"Message format" = "https://github.com/neolink3891/sekro-python/blob/main/docs/MESSAGE_FORMAT.md"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/sekro"]
 
 [tool.hatch.build.targets.sdist]
-include = ["src/sekro", "README.md", "LICENSE", "pyproject.toml"]
+include = ["src/sekro", "README.md", "LICENSE", "pyproject.toml", "docs/MESSAGE_FORMAT.md", "tests", "examples", "scripts/make_vectors.py", "requirements-dev.txt"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.format]
+exclude = ["*.md"]  # README / docs snippets are aligned by hand
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "RUF"]
+ignore = ["S101", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S105", "S106", "S108"]
+"scripts/**" = ["S105"]
+"examples/**" = ["S104"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+files = ["src/sekro", "tests", "scripts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
