@@ -53,7 +53,11 @@ class MessagingKey:
 
     @classmethod
     def from_pem(cls, data: str | bytes) -> MessagingKey:
+        """The PEM file's contents. A one-line value with literal ``\\n`` sequences (as some secrets managers and
+        ``.env`` files store it) is accepted too."""
         raw = data.encode("utf-8") if isinstance(data, str) else bytes(data)
+        if b"\n" not in raw and b"\\n" in raw:
+            raw = raw.replace(b"\\r\\n", b"\n").replace(b"\\n", b"\n")
         blocks = list(_BLOCK.finditer(raw))
         kinds = [m.group(1).decode("ascii") for m in blocks]
         if any(k != "PRIVATE KEY" for k in kinds):
@@ -83,8 +87,6 @@ class MessagingKey:
         value = (os.environ if environ is None else environ).get(name)
         if not value:
             raise ConfigurationError(f"environment variable {name} is not set")
-        if "\n" not in value and "\\n" in value:
-            value = value.replace("\\n", "\n")
         return cls.from_pem(value)
 
     # ------------------------------------------------------------------ public parts

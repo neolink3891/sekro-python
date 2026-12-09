@@ -29,7 +29,7 @@ BOB = ref_of("bob")
 
 
 def test_version_and_exports() -> None:
-    assert sekro.__version__ == "0.1.0"
+    assert sekro.__version__ == "0.1.1"
     for name in sekro.__all__:
         assert hasattr(sekro, name)
 
@@ -46,7 +46,7 @@ def test_default_base_url_and_headers(fake: FakeAPI) -> None:
     request = seen[0]
     assert str(request.url).startswith("https://sekro-business.bhtapp.com/v1/customers/")
     assert request.headers["authorization"] == f"Bearer {API_KEY}"
-    assert request.headers["user-agent"] == "sekro-python/0.1.0"
+    assert request.headers["user-agent"] == "sekro-python/0.1.1"
 
 
 def test_api_key_required() -> None:

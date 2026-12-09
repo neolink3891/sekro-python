@@ -25,7 +25,8 @@ client = Client(
 )
 ```
 
-`messaging_private_key` and `business_id` are needed only for messaging; verification works with the API key alone.
+`MessagingKey.from_env` and `from_pem` also accept the PEM on one line with literal `\n` sequences, as some secrets
+managers store it. `messaging_private_key` and `business_id` are needed only for messaging; verification works with the API key alone.
 The default base URL is `https://sekro-business.bhtapp.com`.
 
 ## Verification
@@ -105,7 +106,8 @@ async def sekro_webhook(request):
     return {"ok": True}                             # answer 2xx within 10 s; do slow work later
 ```
 
-`parse` checks the `Sekro-Signature` HMAC in constant time and the replay window (300 s), then decrypts
+Pass `request.headers` as your framework gives it (Flask / Werkzeug, FastAPI / Starlette, Django, aiohttp, or a plain
+dict): header names are matched case-insensitively. `parse` checks the `Sekro-Signature` HMAC in constant time and the replay window (300 s), then decrypts
 `message.received` with your keys, verifies the user's signature and checks the message belongs to your business and
 that customer. Events: `MessageReceived`, `MessageDelivered`, `ConsentRevoked`, `WebhookTest`, and `UnknownEvent` for
 newer types. During a secret rotation pass `previous_secret=`. Without a client:

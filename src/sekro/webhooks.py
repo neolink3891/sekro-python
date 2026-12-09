@@ -17,7 +17,7 @@ import time
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, Protocol, runtime_checkable
+from typing import TYPE_CHECKING, Any, Protocol, TypeAlias, runtime_checkable
 
 from .crypto._ec import b64decode, key_id, key_id_bytes, public_from_x963
 from .crypto.body import DIRECTION_TO_BUSINESS
@@ -48,6 +48,18 @@ if TYPE_CHECKING:
     from .client import Client
 
 logger = logging.getLogger("sekro")
+
+
+class HeaderLookup(Protocol):
+    """Anything with ``get(name)`` returning the header's value or ``None``: a framework's case-insensitive headers
+    (Flask / Werkzeug ``Headers``, Starlette / FastAPI, Django ``HttpHeaders``, aiohttp, ``http.client`` /
+    ``email.message.Message``) or a plain dict."""
+
+    def get(self, name: str, /) -> Any: ...
+
+
+Headers: TypeAlias = "Mapping[str, str] | HeaderLookup"
+"""The request headers :func:`parse` accepts: any mapping, or anything with a ``get(name)``."""
 
 SIGNATURE_HEADER = "Sekro-Signature"
 EVENT_ID_HEADER = "Sekro-Event-Id"
@@ -182,14 +194,33 @@ def signature_header(secret: str, timestamp: int, body: bytes, previous_secret: 
     return value
 
 
-def _header(headers: Mapping[str, str], name: str) -> str | None:
-    value = headers.get(name)
+def _text(value: Any) -> str | None:
     if value is None:
+        return None
+    if isinstance(value, (bytes, bytearray)):
+        return bytes(value).decode("latin-1")
+    if isinstance(value, str):
+        return value
+    if isinstance(value, (list, tuple)):  # a multi-valued mapping ({name: [values]}): the first value
+        return _text(value[0]) if value else None
+    raise TypeError("header values must be str or bytes")
+
+
+def _header(headers: Headers, name: str) -> str | None:
+    """``name``'s value, case-insensitively: the object's own ``get`` first (case-insensitive in every framework), then,
+    for a plain dict with other casing, a scan of its ``items()``."""
+    value = _text(headers.get(name))
+    if value is not None:
+        return value
+    items = getattr(headers, "items", None)
+    if callable(items):
         lower = name.lower()
-        for key, item in headers.items():
-            if isinstance(key, str) and key.lower() == lower:
-                return item
-    return value
+        for pair in items():
+            if isinstance(pair, tuple) and len(pair) == 2:
+                key = pair[0].decode("latin-1") if isinstance(pair[0], (bytes, bytearray)) else pair[0]
+                if isinstance(key, str) and key.lower() == lower:
+                    return _text(pair[1])
+    return None
 
 
 def _parse_signature(value: str) -> tuple[str, list[str]]:
@@ -384,7 +415,7 @@ def event_from_dict(event: Any, opener: Opener, *, on_decryption_error: str = "r
 
 
 def parse(
-    headers: Mapping[str, str],
+    headers: Headers,
     body: bytes,
     signing_secret: str,
     *,
@@ -398,7 +429,8 @@ def parse(
 ) -> Event:
     """Verifies and parses a webhook delivery without a :class:`~sekro.Client`.
 
-    ``headers``: the request headers (any case-insensitive or plain mapping); ``body``: the RAW body bytes, before
+    ``headers``: the request headers as your framework gives them (``request.headers`` in Flask, FastAPI, Django…)
+    or a plain dict; names are matched case-insensitively; ``body``: the RAW body bytes, before
     any JSON parsing. ``message.received`` needs ``messaging_key`` (+ ``previous_keys``) and ``business_id``."""
     verify_signature(
         _header(headers, SIGNATURE_HEADER),
@@ -432,7 +464,7 @@ class Webhooks:
 
     def parse(
         self,
-        headers: Mapping[str, str],
+        headers: Headers,
         body: bytes,
         signing_secret: str,
         *,
@@ -459,6 +491,8 @@ class Webhooks:
 
 
 __all__ = [
+    "HeaderLookup",
+    "Headers",
     "InMemoryKeyPinStore",
     "JSONFileKeyPinStore",
     "KeyPinStore",

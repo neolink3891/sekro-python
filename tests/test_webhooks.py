@@ -375,3 +375,59 @@ def test_json_file_pin_store(tmp_path: Path) -> None:
     reopened = JSONFileKeyPinStore(path)
     assert reopened.get("cr_a") == PinnedKey(1, "ab" * 16)
     assert "cr_a" not in repr(reopened)
+
+
+# --------------------------------------------------------------------------------------------- framework headers
+
+TEST_EVENT = {
+    "id": "evt_hdr",
+    "type": "webhook.test",
+    "created_at": "2026-12-09T10:00:00Z",
+    "api_version": 1,
+    "data": {"message": "x"},
+}
+
+
+def test_flask_werkzeug_headers() -> None:
+    from werkzeug.datastructures import Headers as WerkzeugHeaders
+
+    headers, body = deliver(TEST_EVENT)
+    flask_headers = WerkzeugHeaders(list(headers.items()))  # what Flask's request.headers is (not a Mapping)
+    assert isinstance(webhooks.parse(flask_headers, body, SECRET), WebhookTest)  # typed: no dict(...) needed
+    wrong = WerkzeugHeaders([(k, v) for k, v in headers.items() if k != "Sekro-Event-Id"])
+    wrong.add("SEKRO-EVENT-ID", "evt_other")  # case-insensitive lookup: still checked
+    with pytest.raises(WebhookPayloadError):
+        webhooks.parse(wrong, body, SECRET)
+
+
+def test_stdlib_http_message_headers() -> None:
+    import email.message
+
+    headers, body = deliver(TEST_EVENT)
+    message = email.message.Message()  # http.client.HTTPMessage's base: case-insensitive, not a Mapping
+    for name, value in headers.items():
+        message[name.lower()] = value
+    assert isinstance(webhooks.parse(message, body, SECRET), WebhookTest)
+
+
+class GetOnly:
+    """The smallest thing parse accepts: a case-insensitive get()."""
+
+    def __init__(self, values: dict[str, str]) -> None:
+        self._values = {k.lower(): v for k, v in values.items()}
+
+    def get(self, name: str, /) -> str | None:
+        return self._values.get(name.lower())
+
+
+def test_get_only_and_odd_shapes() -> None:
+    headers, body = deliver(TEST_EVENT)
+    assert isinstance(webhooks.parse(GetOnly(headers), body, SECRET), WebhookTest)
+    upper = {k.upper(): v for k, v in headers.items()}  # a plain dict, other casing: scanned
+    assert isinstance(webhooks.parse(upper, body, SECRET), WebhookTest)
+    raw: dict[bytes, bytes] = {k.lower().encode(): v.encode() for k, v in headers.items()}  # ASGI-style bytes
+    assert isinstance(webhooks.parse(raw, body, SECRET), WebhookTest)  # type: ignore[arg-type]
+    multi = {k: [v] for k, v in headers.items()}  # {name: [values]}
+    assert isinstance(webhooks.parse(multi, body, SECRET), WebhookTest)
+    with pytest.raises(WebhookSignatureError):
+        webhooks.parse(GetOnly({}), body, SECRET)
