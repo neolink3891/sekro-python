@@ -197,6 +197,7 @@ def test_deterministic_sections_match_the_generator() -> None:
     for fresh, stored in zip(generator.section_registration_proof(), V["registration_proof"], strict=True):
         assert fresh["message"] == stored["message"]
     assert generator.build_webhook_signature() == load("webhook_signature.json")
+    assert generator.build_send_digest() == load("send_digest.json")
 
 
 # ------------------------------------------------------------------------------------- envelopes

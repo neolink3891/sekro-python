@@ -29,7 +29,7 @@ BOB = ref_of("bob")
 
 
 def test_version_and_exports() -> None:
-    assert sekro.__version__ == "0.1.1"
+    assert sekro.__version__ == "0.2.0"
     for name in sekro.__all__:
         assert hasattr(sekro, name)
 
@@ -46,7 +46,7 @@ def test_default_base_url_and_headers(fake: FakeAPI) -> None:
     request = seen[0]
     assert str(request.url).startswith("https://sekro-business.bhtapp.com/v1/customers/")
     assert request.headers["authorization"] == f"Bearer {API_KEY}"
-    assert request.headers["user-agent"] == "sekro-python/0.1.1"
+    assert request.headers["user-agent"] == "sekro-python/0.2.0"
 
 
 def test_api_key_required() -> None:
@@ -295,6 +295,7 @@ ALL_CODES: list[tuple[str, int, type[APIError]]] = [
     ("messaging_paused", 403, errors.MessagingPaused),
     ("messaging_key_missing", 409, errors.MessagingKeyMissing),
     ("idempotency_conflict", 409, errors.IdempotencyConflict),
+    ("idempotency_in_progress", 409, errors.IdempotencyInProgress),
     ("invalid_envelope", 422, errors.InvalidEnvelope),
     ("invalid_messaging_key", 422, errors.InvalidMessagingKey),
     ("upstream_unavailable", 503, errors.UpstreamUnavailable),

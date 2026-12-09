@@ -176,7 +176,27 @@ class MessagingKeyMissing(APIError):
 
 
 class IdempotencyConflict(APIError):
-    pass
+    """This ``client_message_id`` was already used within 24 h for another message: ``details["reason"]`` is
+    ``different_content`` or ``different_recipient``. A retry of the same text to the same customer is recognised
+    (the send digest, API 1.0.12) and answers the first result instead, except across a messaging-key rotation: the
+    digest's key changes with the key, so such a retry is reported here as ``different_content``."""
+
+
+class IdempotencyInProgress(APIError):
+    """The first request with this ``client_message_id`` is still being sent (API 1.0.12). ``messages.send`` waits and
+    asks again by itself; you only see this if it's still in progress after about 45 seconds."""
+
+    def __init__(
+        self,
+        status: int,
+        error_code: str,
+        message: str,
+        details: Any = None,
+        request_id: str | None = None,
+        retry_after: float | None = None,
+    ) -> None:
+        super().__init__(status, error_code, message, details, request_id)
+        self.retry_after = retry_after
 
 
 class InvalidEnvelope(APIError):
@@ -206,6 +226,7 @@ ERROR_CLASSES: dict[str, type[APIError]] = {
     "messaging_paused": MessagingPaused,
     "messaging_key_missing": MessagingKeyMissing,
     "idempotency_conflict": IdempotencyConflict,
+    "idempotency_in_progress": IdempotencyInProgress,
     "invalid_envelope": InvalidEnvelope,
     "invalid_messaging_key": InvalidMessagingKey,
     "upstream_unavailable": UpstreamUnavailable,
@@ -224,4 +245,6 @@ def api_error(
     cls = ERROR_CLASSES.get(error_code, APIError)
     if cls is RateLimited:
         return RateLimited(status, error_code, message, details, request_id, retry_after)
+    if cls is IdempotencyInProgress:
+        return IdempotencyInProgress(status, error_code, message, details, request_id, retry_after)
     return cls(status, error_code, message, details, request_id)

@@ -793,13 +793,56 @@ def build_webhook_signature() -> dict[str, Any]:
     }
 
 
+def build_send_digest() -> dict[str, Any]:
+    """ENVELOPE.md § Send digest: deterministic (HKDF + HMAC), so every value is reproduced exactly."""
+    from sekro.crypto.digest import send_digest, send_digest_key
+
+    shop = scalar("send digest: the shop's SIG key")
+    other = scalar("send digest: another business's SIG key")
+    cases = [
+        ("plain", shop, BIZ_A, "order-A1042", ref("bob", BIZ_A), None, ORDER_TEXT),
+        ("in_reply_to", shop, BIZ_A, "order-A1042-reply", ref("bob", BIZ_A), fixed("reply", 16), "OK, thanks."),
+        ("unicode and newline", shop, BIZ_A, "promo_7", ref("alice", BIZ_A), None, "Ciao Zoë 👋\nSee you at 5."),
+        ("64-character id", shop, BIZ_A, "x" * 64, ref("bob", BIZ_A), None, ORDER_TEXT),
+        ("another business, same message", other, BIZ_B, "order-A1042", ref("bob", BIZ_B), None, ORDER_TEXT),
+    ]
+    out = []
+    for name, key, business_id, cmid, customer_ref, reply, text in cases:
+        digest_key = send_digest_key(key, business_id)
+        out.append(
+            {
+                "name": name,
+                "sig_private": key.private_numbers().private_value.to_bytes(32, "big").hex(),
+                "business_id": business_id,
+                "client_message_id": cmid,
+                "customer_ref": customer_ref,
+                "in_reply_to": reply.hex() if reply else None,
+                "text": text,
+                "digest_key": digest_key.hex(),
+                "digest": send_digest(digest_key, cmid, customer_ref, reply, text),
+            }
+        )
+    return {
+        "description": "Send digest (docs/ENVELOPE.md § Send digest): K = HKDF-SHA256(SIG private scalar, "
+        "salt 'sekro/v2/send-digest-key', info u8(len) || business_id, 32); digest = base64url without padding of "
+        "HMAC-SHA256(K, 'sekro/v2/send-digest' || u8(len) || client_message_id || u8(len) || customer_ref || "
+        "in_reply_to (16 bytes, zeros when null) || UTF-8 text).",
+        "cases": out,
+    }
+
+
 def write(path: Path, data: dict[str, Any]) -> None:
     path.write_text(json.dumps(data, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 
 
 def main() -> None:
-    """``make_vectors.py`` writes both files; ``make_vectors.py webhook`` only webhook_signature.json. Never regenerate
+    """``make_vectors.py`` writes every file; ``make_vectors.py webhook`` only webhook_signature.json,
+    ``make_vectors.py send-digest`` only send_digest.json. Never regenerate
     business_messages.json casually: its ECDSA signatures are randomised and the apps copy it byte for byte."""
+    if sys.argv[1:] == ["send-digest"]:
+        write(VECTORS / "send_digest.json", build_send_digest())
+        print("wrote", VECTORS / "send_digest.json")
+        return
     if sys.argv[1:] == ["webhook"]:
         write(VECTORS / "webhook_signature.json", build_webhook_signature())
         print("wrote", VECTORS / "webhook_signature.json")
@@ -810,7 +853,8 @@ def main() -> None:
         assert key_id(x963(private_from_raw(bytes.fromhex(a["ka_private"])).public_key())) == a["ka_key_id"]
     write(VECTORS / "business_messages.json", build_business_messages())
     write(VECTORS / "webhook_signature.json", build_webhook_signature())
-    print("wrote", VECTORS / "business_messages.json", "and", VECTORS / "webhook_signature.json")
+    write(VECTORS / "send_digest.json", build_send_digest())
+    print("wrote", VECTORS / "business_messages.json", VECTORS / "webhook_signature.json", VECTORS / "send_digest.json")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,60 @@
+{
+ "description": "Send digest (docs/ENVELOPE.md § Send digest): K = HKDF-SHA256(SIG private scalar, salt 'sekro/v2/send-digest-key', info u8(len) || business_id, 32); digest = base64url without padding of HMAC-SHA256(K, 'sekro/v2/send-digest' || u8(len) || client_message_id || u8(len) || customer_ref || in_reply_to (16 bytes, zeros when null) || UTF-8 text).",
+ "cases": [
+  {
+   "name": "plain",
+   "sig_private": "b5a86a5d9ae6b80f8d26f51385da96dcec658b7b627590baeb2a74fc178a9686",
+   "business_id": "biz_7Qm2xVd9KpL3wRt8",
+   "client_message_id": "order-A1042",
+   "customer_ref": "cr_gIGFCthvrbQcbnZFf2ICJ-PfqQ0yylhv0Que-Ne-9W4",
+   "in_reply_to": null,
+   "text": "New order #A1042 confirmed: 2 items, collect by 5 pm. Reply OK to accept.",
+   "digest_key": "d52553df14289c0230f22a4e285c6721a67bac21f0cc479dac3b7a2137565e06",
+   "digest": "OwywIp39HF4eCdwedGK77XTm0TE3TFbIxlHMCGGpEXU"
+  },
+  {
+   "name": "in_reply_to",
+   "sig_private": "b5a86a5d9ae6b80f8d26f51385da96dcec658b7b627590baeb2a74fc178a9686",
+   "business_id": "biz_7Qm2xVd9KpL3wRt8",
+   "client_message_id": "order-A1042-reply",
+   "customer_ref": "cr_gIGFCthvrbQcbnZFf2ICJ-PfqQ0yylhv0Que-Ne-9W4",
+   "in_reply_to": "5782b18687e6cf8a482fc32d2db5b196",
+   "text": "OK, thanks.",
+   "digest_key": "d52553df14289c0230f22a4e285c6721a67bac21f0cc479dac3b7a2137565e06",
+   "digest": "wkMw4CKXKPMryNH2-nYRFkMtTgIOIJoK_0w6luyavWY"
+  },
+  {
+   "name": "unicode and newline",
+   "sig_private": "b5a86a5d9ae6b80f8d26f51385da96dcec658b7b627590baeb2a74fc178a9686",
+   "business_id": "biz_7Qm2xVd9KpL3wRt8",
+   "client_message_id": "promo_7",
+   "customer_ref": "cr_RvtmppTzLf1hFMaWLhaSbqP1eiWyzbuzHNAEL6ex6jo",
+   "in_reply_to": null,
+   "text": "Ciao Zoë 👋\nSee you at 5.",
+   "digest_key": "d52553df14289c0230f22a4e285c6721a67bac21f0cc479dac3b7a2137565e06",
+   "digest": "gljjxkzd6x4tCDqj_gOwwAzCAGpWsX3iBbGKBmYtzGc"
+  },
+  {
+   "name": "64-character id",
+   "sig_private": "b5a86a5d9ae6b80f8d26f51385da96dcec658b7b627590baeb2a74fc178a9686",
+   "business_id": "biz_7Qm2xVd9KpL3wRt8",
+   "client_message_id": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "customer_ref": "cr_gIGFCthvrbQcbnZFf2ICJ-PfqQ0yylhv0Que-Ne-9W4",
+   "in_reply_to": null,
+   "text": "New order #A1042 confirmed: 2 items, collect by 5 pm. Reply OK to accept.",
+   "digest_key": "d52553df14289c0230f22a4e285c6721a67bac21f0cc479dac3b7a2137565e06",
+   "digest": "24ZzeQPWNp8jybfGtpUY5SUiMvikOThLDFkK81mtq3o"
+  },
+  {
+   "name": "another business, same message",
+   "sig_private": "7adb19fb758b64ccbea2ffec808f6580e74e24be00ec93264260cf35a570d5a6",
+   "business_id": "biz_Zr4nY6bHc1JsTq0e",
+   "client_message_id": "order-A1042",
+   "customer_ref": "cr_mPVtFkcy0ibvn5GX1B8JS1iWzCikchkWkfOXUv857Lc",
+   "in_reply_to": null,
+   "text": "New order #A1042 confirmed: 2 items, collect by 5 pm. Reply OK to accept.",
+   "digest_key": "078c87d5f28c1186ec2debd02ed109d214450b6ca5243f6be07f2c7343e14e8d",
+   "digest": "e4NNjEtGjWsOzyuZhq9HW_btlGpBNo8ULbuyEREbcMk"
+  }
+ ]
+}

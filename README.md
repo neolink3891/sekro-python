@@ -80,6 +80,15 @@ most 1,000 characters, without control characters (newlines are fine) or bidi ov
 `InvalidText`, before anything is sent). If the user reset their keys meanwhile, the SDK re-encrypts once with the
 same `client_message_id`. Pass `in_reply_to=event` (a `MessageReceived`) to answer a reply.
 
+**Retries are safe.** Calling `send` again with the same `client_message_id`, text and customer (after a timeout or a
+crash) returns the first result instead of sending twice: each message carries a keyed digest of its text that only
+your key can compute, so Sekro recognises the retry without learning anything about the content
+([`docs/ENVELOPE.md` §9](docs/ENVELOPE.md#9-send-digest); API 1.0.12). If the first attempt is still being sent, `send`
+waits for it (up to 45 s, else `IdempotencyInProgress`). The same id with another text or customer raises
+`IdempotencyConflict` (`details["reason"]`: `different_content` / `different_recipient`). One exception: a retry that
+spans a messaging-key rotation is reported as `different_content` (the digest's key changes with your key), so treat
+that conflict as "probably already sent".
+
 ### 3. Receive replies: webhooks
 
 Set the webhook URL in the Business Suite (webhooks are configured there only); you get a signing secret

@@ -6,7 +6,7 @@ message carries inside it) and the vectors in [`tests/vectors/`](../tests/vector
 language. The Python SDK implements it in [`src/sekro/crypto/envelope.py`](../src/sekro/crypto/envelope.py).
 
 Contents: 1 Conventions · 2 Layout · 3 Sealing · 4 The inner plaintext · 5 Opening · 6 The signature ·
-7 Payload types · 8 Vectors
+7 Payload types · 8 Vectors · 9 Send digest
 
 ## 1. Conventions
 
@@ -146,8 +146,52 @@ Other payload types exist between the Sekro apps; a business SDK refuses any typ
   input of §3 (ephemeral key, `message_id`, `CEK`, nonces), so an implementation can compare `header_full`,
   `inner_without_signature` and `signed_part` byte for byte (the signature itself is randomised); the other sections
   open, verify and refuse envelopes (MESSAGE_FORMAT.md §10).
+- [`tests/vectors/send_digest.json`](../tests/vectors/send_digest.json): §9, fully deterministic: the digest key
+  and the digest for each case, to reproduce exactly.
 - [`tests/vectors/apps_records_v2.json`](../tests/vectors/apps_records_v2.json): three test accounts (`alice` with
   `key_version` 2, `bob`, `carol`; synthetic keys) and one chat text (`payload_type` 2) sealed by the Sekro apps from
   Alice to Bob. It opens for `opens_as` (Bob and Alice) with the expected text, time and sender, its signature
   verifies with Alice's SIG key, and it's `not_for_you` for `not_for` (Carol): proof that this envelope is
   byte-for-byte the apps' own.
+
+## 9. Send digest
+
+Sealing is randomised (§3), so sending the same message twice gives two different envelopes. To let the Business API
+recognise a retry (the same `client_message_id`, encrypted again) **without learning anything about the content**, a
+business sends a keyed digest of the plaintext with each message (`content_digest` in `POST /v1/messages`, API
+1.0.12). The key is derived from the business's own private signing key, so Sekro can't compute or test digests: it
+only compares the digest of a retry with the digest stored for the first request with that `client_message_id`.
+
+```
+K      = HKDF-SHA256(ikm  = the business's SIG private key, 32-byte big-endian scalar,
+                     salt = "sekro/v2/send-digest-key",
+                     info = u8(len(business_id)) ‖ business_id,
+                     L    = 32)
+digest = base64url_nopad(HMAC-SHA256(K,
+           "sekro/v2/send-digest"
+           ‖ u8(len(client_message_id)) ‖ client_message_id
+           ‖ u8(len(customer_ref)) ‖ customer_ref
+           ‖ in_reply_to                       (16 bytes: the replied-to envelope's message_id; 16 zero bytes if none)
+           ‖ UTF-8(text)))                     (exactly the text that is sealed)
+```
+
+Strings are UTF-8 (ids are ASCII), each 1 to 255 bytes. `base64url_nopad` is RFC 4648 §5 without `=` padding: always
+43 characters.
+
+What the API does with it (1.0.12): for a repeated `client_message_id` within 24 h, the `customer_ref` is always
+compared (`409 idempotency_conflict`, `details.reason = different_recipient`); then, when both requests carry a
+digest, the digests (equal → the first answer, `200`; else `different_content`); without digests, the envelopes, as
+before. A first request still being sent answers `409 idempotency_in_progress` with `Retry-After`: send the **same
+request** again after that delay (the Python SDK waits up to 45 s).
+
+Properties and limits:
+
+- Sekro learns one bit per retry: whether it matches the first request with the same `client_message_id`. Because
+  the `client_message_id` is inside the HMAC, digests of different messages can't be compared with each other, so
+  identical texts sent under different ids aren't revealed as identical.
+- **A key rotation changes `K`.** A retry sent after the business registered a new messaging key, of a message first
+  sent before it, gets `different_content`. Treat a conflict on a retry that spans a rotation as "probably already
+  sent": the API can't tell it from a different message under the same id.
+- The digest says nothing about the ciphertext: it's for idempotency only, never an integrity check (that's the
+  signature, §6).
+

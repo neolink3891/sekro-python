@@ -123,7 +123,7 @@ class FakeAPI:
     users: dict[str, User] = field(default_factory=dict)  # by customer_ref
     keys: list[dict[str, Any]] = field(default_factory=list)
     messages: dict[str, dict[str, Any]] = field(default_factory=dict)
-    idempotency: dict[str, tuple[str, dict[str, Any]]] = field(default_factory=dict)
+    idempotency: dict[str, tuple[str, str | None, str, dict[str, Any]]] = field(default_factory=dict)
     events: list[dict[str, Any]] = field(default_factory=list)
     inject: dict[str, list[Any]] = field(default_factory=dict)
     requests: list[httpx.Request] = field(default_factory=list)
@@ -251,11 +251,19 @@ class FakeAPI:
         if b["business_key_version"] != cur["key_version"]:
             return error_response(409, "business_key_changed", "Business key changed")
         cmid = b["client_message_id"]
-        if cmid in self.idempotency:
-            env_b64, answer = self.idempotency[cmid]
-            if env_b64 == b["envelope"]:
+        digest = b.get("content_digest")
+        if cmid in self.idempotency:  # as the API (1.0.12): ref always; the digest when both have one, else envelope
+            env_b64, seen_digest, seen_ref, answer = self.idempotency[cmid]
+            reason: str | None
+            if seen_ref != b["customer_ref"]:
+                reason = "different_recipient"
+            elif digest is not None and seen_digest is not None:
+                reason = None if digest == seen_digest else "different_content"
+            else:
+                reason = None if env_b64 == b["envelope"] else "different_content"
+            if reason is None:
                 return envelope_response(answer, 200)
-            return error_response(409, "idempotency_conflict", "Idempotency conflict")
+            return error_response(409, "idempotency_conflict", "Idempotency conflict", {"reason": reason})
         user = self.users.get(b["customer_ref"])
         if user is None or not self.consents.get(b["customer_ref"]):
             return error_response(403, "no_consent", "No active consent")
@@ -277,7 +285,7 @@ class FakeAPI:
         self.opened.append(opened)
         message_id = "msg_" + uuid.uuid4().hex[:20]
         answer = {"message_id": message_id, "client_message_id": cmid, "created_at": now_iso(), "status": "accepted"}
-        self.idempotency[cmid] = (b["envelope"], answer)
+        self.idempotency[cmid] = (b["envelope"], digest, b["customer_ref"], answer)
         self.messages[message_id] = {**answer, "customer_ref": user.ref, "delivered_at": None}
         return envelope_response(answer, 202, "Accepted")
 

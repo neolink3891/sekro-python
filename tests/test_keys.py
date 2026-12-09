@@ -163,7 +163,7 @@ def test_cli_generate_with_business_id(
 def test_cli_version(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit):
         main(["--version"])
-    assert "0.1.1" in capsys.readouterr().out
+    assert "0.2.0" in capsys.readouterr().out
 
 
 def test_from_pem_accepts_literal_backslash_n(messaging_key: MessagingKey) -> None:

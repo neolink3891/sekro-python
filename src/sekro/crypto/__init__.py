@@ -14,6 +14,7 @@ from .body import (
     text_rule_violation,
 )
 from .business import ENVELOPE_MAX_BYTES, OpenedMessage, open_business_message, seal_business_message
+from .digest import send_digest, send_digest_key
 from .envelope import Recipient, SealedParts, SealRandomness, message_id_of
 from .pairwise import (
     PairwiseKeys,
@@ -45,6 +46,8 @@ __all__ = [
     "reduce_scalar",
     "registration_proof_message",
     "seal_business_message",
+    "send_digest",
+    "send_digest_key",
     "text_rule_violation",
     "user_key_proof_message",
 ]
