@@ -1,13 +1,16 @@
-# Sekro business messages — format specification (v1)
+# Sekro business messages — format specification (v1, templates in body version 2)
 
 This document specifies, byte for byte, everything a business needs to exchange end-to-end encrypted messages with
 Sekro users, so that an SDK can be written in any language. The Python SDK (`sekro`, this repository) implements it,
 and the vectors in [`tests/vectors/business_messages.json`](../tests/vectors/business_messages.json) and
-[`tests/vectors/webhook_signature.json`](../tests/vectors/webhook_signature.json) check it. The Sekro apps (iOS,
-Android) use the same vectors.
+[`tests/vectors/webhook_signature.json`](../tests/vectors/webhook_signature.json) check it, and
+[`tests/vectors/business_templates.json`](../tests/vectors/business_templates.json) the template messages (§11–§14).
+The Sekro apps (iOS, Android) use the same vectors.
 
 Contents: 1 Conventions · 2 Keys · 3 The user's pairwise key · 4 Registration proof · 5 The envelope (SKRE v2) ·
-6 Business messages (`payload_type = 14`) · 7 Reading rules · 8 Text rule · 9 Webhook signatures · 10 Vectors
+6 Business messages (`payload_type = 14`) · 7 Reading rules · 8 Text rule · 9 Webhook signatures · 10 Vectors ·
+11 Template definition and digest · 12 Template messages: body version 2 · 13 Template value forms · 14 URL buttons,
+links in values, language
 
 ## 1. Conventions
 
@@ -116,7 +119,7 @@ Business messages travel in the same envelope as every Sekro message, specified 
 | 1: business → user | the user's pairwise KA key (`key_version` = the user's account key version) | the business's own KA key (its `key_version`) | the `business_id`, the business SIG key |
 | 2: user → business (reply) | the business's current KA key | the user's own pairwise KA key | the `customer_ref`, the pairwise SIG key |
 
-**Body**:
+**Body** (version 1: text; template messages and button replies use body version 2, §12):
 
 | Size | Field |
 |---|---|
@@ -157,10 +160,15 @@ In order:
    `customer_ref`). Else `tampered`.
 4. **Body**: `body_version` 0, `direction` not 1 or 2, a length out of range, an id byte ≥ 0x80, text not UTF-8 or
    empty, non-zero padding bytes, 256 or more padding bytes, or a total length that isn't a multiple of 256 →
-   `malformed`. `body_version` ≥ 2 → `unsupported` (a newer layout, not an error). The text must also pass the text
-   rule (§8), else `malformed`.
+   `malformed`. `body_version` ≥ 2 → `unsupported` (a newer layout, not an error) for a reader of text messages only;
+   a reader of templates reads body version 2 with §12 and treats `body_version` ≥ 3 as `unsupported`. The text must
+   also pass the text rule (§8), else `malformed`.
 5. **Body binding**: the body's `direction` is the expected one, and its `business_id` and `customer_ref` equal the
    thread's. Else `tampered`.
+
+Sekro says what kind of message an event carries (`message.received`: a text reply, body v1; `message.button`: a
+button reply, body v2 kind 3). A well-formed body of another kind than the event says is `malformed` (checked after
+step 4, before step 5).
 
 ## 8. Text rule
 
@@ -179,7 +187,8 @@ domains approved by Sekro (or a subdomain); any other link is shown as plain tex
 
 ## 9. Webhook signatures
 
-Sekro delivers events (`message.received`, `message.delivered`, `consent.revoked`, `webhook.test`) with:
+Sekro delivers events (`message.received`, `message.button`, `message.delivered`, `consent.revoked`, `webhook.test`)
+with:
 
 ```
 Content-Type: application/json
@@ -206,7 +215,8 @@ The receiver:
 
 Event body: `{id, type, created_at, api_version: 1, data}`. `message.received` `data` = `{message_id, customer_ref,
 envelope (base64), created_at, sender_key: {key_version, sig_public_key, sig_key_id}}` — open the envelope with §7
-(direction 2). Unknown event types should be accepted and ignored.
+(direction 2). `message.button` has exactly the same `data`; its envelope holds a button reply (§12, kind 3). Unknown
+event types should be accepted and ignored.
 
 ## 10. Vectors
 
@@ -234,6 +244,177 @@ To open a vector as a user, derive their pairwise keys for `business_id` (§3) f
 `v1_previous`, `header`, `header_during_rotation`, and `verify` cases (`header`, `now` → `ok`, `timestamp` or
 `signature`).
 
+`tests/vectors/business_templates.json` (everything deterministic; fictional ids):
+
+| Section | Contents | Check |
+|---|---|---|
+| `currency_decimals` | the ISO 4217 minor units that aren't 2 (§13) | the same table |
+| `definitions` | the definitions `template_checks` refers to | — |
+| `jcs` | `value` → `jcs` (text), `jcs_hex` (its UTF-8 bytes), `sha256`: two definitions (non-ASCII, every placeholder type) and pure-JCS cases (UTF-16 key order, escapes, integers) | canonicalize and hash (§11) |
+| `values` | `type`, `value` → `valid` (§13: every type, every edge, amount decimals per currency) | check the canonical form |
+| `template_bodies` | body v2 bytes → `expected` fields (`values` sorted; `section`: the bytes the template send digest covers), `"unknown"` (→ `unsupported`) or `"malformed"`: wrong kind for the direction, unknown kinds and value types, values out of order or duplicated, bad forms, bad ids, trailing bytes, padding | decode (§12); encode the fields back to the same bytes |
+| `template_checks` | rule 5: a kind-2 body, the plain metadata and a definition → `ok`, `digest`, `metadata`, `missing_value`, `unexpected_value`, `wrong_type` | §12 rule 5 |
+| `send_digest_template` | `sig_private`, ids, `in_reply_to`, `section` → `digest_key`, `digest`; one case shows a text with the same bytes gets another digest | [`ENVELOPE.md` §9.1](ENVELOPE.md#91-template-messages) |
+| `language_fallback` | `available`, `default_language`, `app_language` → `expected` | §14.3 |
+| `url_buttons` | `url`, `suffix`, `link_domains` → `final_url` (null: not a valid suffix), `allowed`: approved, subdomain, look-alikes, `http`, userinfo, ports, IDN, suffixes that try to add a host or a scheme | §14.1 |
+
+Rendering (formatting numbers, amounts and dates for a language and region) isn't in the vectors: each platform
+uses its own locale data.
+
 [`tests/vectors/apps_records_v2.json`](../tests/vectors/apps_records_v2.json) (three synthetic test accounts and a chat
 text sealed by the Sekro apps; [`ENVELOPE.md` §8](ENVELOPE.md#8-vectors)) proves this SDK's SKRE v2 code opens what the
 apps seal.
+
+## 11. Template definition and digest
+
+A **template** is wording approved by Sekro for one business: a `name`, a category, and versions. Each version is one
+**definition**, a JSON object the business can read (`GET /v1/templates/{template_id or name}?version=`) and the apps
+fetch from Sekro:
+
+```json
+{
+  "business_id": "biz_…", "template_id": "tpl_…", "version": 3, "name": "order_ready", "category": "utility",
+  "default_language": "en-US",
+  "placeholders": [{"name": "customer", "type": "name"}, {"name": "order", "type": "reference"},
+                   {"name": "total", "type": "amount"}, {"name": "ready_at", "type": "datetime"},
+                   {"name": "track", "type": "url_suffix"}],
+  "buttons": [{"id": "confirm", "type": "quick_reply"}, {"id": "change_time", "type": "quick_reply"},
+              {"id": "track", "type": "url", "url": "https://shop.example.com/orders/{{track}}"}],
+  "localizations": {
+    "en-US": {"header": "Order {{order}} is ready",
+              "body": "Hi {{customer}}, your order ({{total}}) is ready for collection from {{ready_at}}.",
+              "footer": "Example Shop", "buttons": ["I'll collect it", "Change time", "Track order"]},
+    "es-ES": {"header": "Tu pedido {{order}} está listo",
+              "body": "Hola, {{customer}}: tu pedido ({{total}}) se puede recoger desde el {{ready_at}}.",
+              "footer": "Example Shop", "buttons": ["Lo recogeré", "Cambiar hora", "Ver pedido"]}
+  }
+}
+```
+
+- `header` and `footer` are optional, `body` required; `buttons` in a localization are the labels, in the order of
+  the definition's `buttons` (at most 3). Languages: one to four of `en-US`, `en-GB`, `es-ES`, `es-419`.
+- Placeholders are written `{{name}}` (names `[a-z][a-z0-9_]{0,31}`) in the header and body; a `url_suffix`
+  placeholder appears only at the very end of a URL button's `url`. Footer and labels are fixed text.
+- Button ids are `[a-z0-9_]{1,32}`; `type` is `quick_reply` or `url`.
+
+**The digest** binds a message to the exact approved wording, so not even Sekro can change what a signed message
+says:
+
+```
+template_digest = SHA-256(JCS(definition))
+```
+
+`JCS` is the JSON Canonicalization Scheme, [RFC 8785](https://www.rfc-editor.org/rfc/rfc8785): object members
+sorted by their keys' **UTF-16 code units**, no whitespace, strings as ECMAScript's `JSON.stringify` writes them (`"`
+and `\` escaped, U+0008/0009/000A/000C/000D as `\b \t \n \f \r`, other code points below U+0020 as `\u00xx` in
+lower-case hex, everything else as is), the whole in UTF-8. A definition holds only strings, integers (`version`, at
+most 2⁵³ − 1), arrays and objects; a reader refuses anything else (a float has no canonical form here). JSON answers
+carry the digest as 64 lower-case hex characters; the body carries the 32 raw bytes.
+
+A reader checks the digest of every definition it fetches before using it (the Python SDK raises
+`TemplateIntegrityError`; the apps show "Couldn't verify this message").
+
+## 12. Template messages: body version 2
+
+Envelope, recipients, signer and signature are those of §5–§6; only the body changes.
+
+| Size | Field |
+|---|---|
+| 1 | `body_version` = `0x02` |
+| 1 | `direction`: 1 business → user, 2 user → business |
+| 1 + n | `business_id`, ASCII (1…64) |
+| 1 + n | `customer_ref`, ASCII (1…64) |
+| 16 | `in_reply_to` (zeros = none) |
+| 1 | `kind`: **2** template (direction 1 only), **3** button reply (direction 2 only) |
+| … | kind-specific, below |
+| … | zero padding to the next multiple of 256 bytes (none when already a multiple), as in version 1 |
+
+**Kind 2 (template)**, the **template section**:
+
+| Size | Field |
+|---|---|
+| 1 + n | `template_id`, ASCII, `tpl_` + 1…60 of `[A-Za-z0-9_-]` |
+| 2 | `version` (u16, ≥ 1) |
+| 32 | `template_digest` (§11) |
+| 1 | `value_count` (0…11) |
+| per value, **sorted by name** (byte order, no duplicates): | |
+| 1 + n | `name`, ASCII, `[a-z][a-z0-9_]{0,31}` |
+| 1 | `type`: 1 `text`, 2 `name`, 3 `reference`, 4 `number`, 5 `amount`, 6 `date`, 7 `datetime`, 8 `url_suffix` |
+| 2 + n | `value`, UTF-8, 1 byte or more, in the canonical form of its type (§13) |
+
+**Kind 3 (button reply)**: `template_id` (1 + n, as above) · `version` (u16, ≥ 1) · `button_id` (1 + n,
+`[a-z0-9_]{1,32}`). `in_reply_to` is required: the `message_id` of the template message whose button was tapped.
+
+**Reading** (steps 1–3 of §7, then):
+
+4. **Body**. Version 1 as §7. Version 2: the common fields as version 1 (direction 1 or 2, ids, `in_reply_to`); a
+   `kind` other than 2 and 3 → `unsupported` (the rest isn't read); kind 2 with direction 2 or kind 3 with direction
+   1 → `malformed`; then every field above (lengths, patterns, `version` ≥ 1, `value_count` ≤ 11, names in strictly
+   increasing order, no empty value, kind 3 with a non-zero `in_reply_to`) and the padding (§6) → else `malformed`.
+   Only when all of that holds: a value `type` the reader doesn't know → `unsupported`; a value that isn't UTF-8 or
+   isn't in the canonical form of its type → `malformed`. Version ≥ 3 → `unsupported`.
+5. **Kind 2** (the apps): `template_id` and `version` equal the message's plain metadata; the definition fetched for
+   them has this `template_digest`; the values are exactly the declared placeholders, with the declared types; the
+   rendered message is at most 4,000 bytes. Any failure → "Couldn't verify this message" (never shown in part).
+6. **Kind 3** (the business): `in_reply_to` names a template message this business sent to this `customer_ref`, and
+   `button_id` is a `quick_reply` button of that template version. Else `malformed`. (The Python SDK checks the
+   button against the definition of `template_id` / `version`, fetched from the API; whether `in_reply_to` is a
+   message you sent is yours to check, as with text replies.)
+
+Then step 5 of §7 (body binding). What Sekro sees: the plain metadata of a send names the template id and version (so
+the kind of message), and a reply's event type says it was a button tap. **Sekro sees which approved template was
+used, never the details inside it**; it knows a button was tapped, never which button.
+
+## 13. Template value forms
+
+Each value travels as one canonical string; readers refuse any other form (`malformed`).
+
+| Type | Canonical form | Shown by the apps |
+|---|---|---|
+| `text` | 1…100 characters (code points); the text rule (§8) with **no** newline: no U+0000–U+001F, U+007F–U+009F, U+202A–U+202E, U+2066–U+2069 | as is |
+| `name` | 1…60 characters, the same rule | as is |
+| `reference` | 1…32 of `[A-Za-z0-9#/._-]` | as is |
+| `number` | `-?[0-9]{1,15}(\.[0-9]{1,6})?` | grouped for the app's language and region |
+| `amount` | `<number> <code>`: a `number`, one space, three capital letters; at most as many decimals as the currency has (fewer is fine) | currency formatter for the app's language and region |
+| `date` | `YYYY-MM-DD`, a real calendar day | medium date, no time-zone conversion |
+| `datetime` | `YYYY-MM-DDTHH:MM:SS` then `Z` or `±HH:MM` (capital `T` and `Z`; no fractions; hour ≤ 23, minute and second ≤ 59, offset hour ≤ 23, offset minute ≤ 59; a real calendar day) | in the device's time zone, medium date + short time |
+| `url_suffix` | 1…200 of `[A-Za-z0-9-._~/?=&%+]` | never shown: completes a URL button (§14.1) |
+
+Currency decimals (ISO 4217 minor units): **0** for BIF, CLP, DJF, GNF, ISK, JPY, KMF, KRW, PYG, RWF, UGX, VND, VUV,
+XAF, XOF, XPF; **3** for BHD, IQD, JOD, KWD, LYD, OMR, TND; **4** for CLF, UYW; **2** for every other code.
+
+The Python SDK converts `str`, `int`, `Decimal`, `date`, aware `datetime` and `Amount(value, currency)` to these forms
+(an amount is padded to the currency's decimals; a date-time loses its microseconds; nothing is ever rounded) and
+refuses anything else before sealing.
+
+## 14. URL buttons, links in values, language
+
+### 14.1 URL buttons
+
+A URL button's **final URL** is its `url` with the trailing `{{placeholder}}` (if any) replaced by that `url_suffix`
+value. It may be opened only if it passes the business link rule, the same as links in text messages:
+
+1. it starts with `https://` (any letter case);
+2. the authority (up to the first `/`, `?` or `#`) is not empty and contains no `@` (no userinfo);
+3. no port, or port `443`;
+4. the host, lower-cased, is ASCII letters, digits, `-` and `.` only, at least two labels, none empty, none starting
+   or ending with `-`, each at most 63 characters, the whole at most 253;
+5. the host equals one of the business's approved link domains or ends with `.` + one of them
+   (`track.shop.example.com` for `shop.example.com`; never `evilshop.example.com` or `shop.example.com.evil.example`).
+
+Else the button is disabled. Because a suffix can't hold `@` or `:` and comes after a fixed `https://host`, it can only
+extend the path or query; if the template's URL ends right after the host, a suffix such as `.evil.example/x` would
+change the host, which rule 5 refuses.
+
+### 14.2 Links in values
+
+Sekro can't read values, so the sender checks them: the Python SDK refuses (`TemplateValueError`, reason
+`link_not_allowed`) a `text`, `name` or `reference` value holding a link that doesn't pass §14.1, where a link is any
+`scheme://…`, any `www.…`, or a bare domain whose last label is a common top-level domain (`evil.com`). Bare domains
+and `www.` links are refused even on an approved domain (they aren't `https`). The apps never make other links
+clickable anyway (§8).
+
+### 14.3 Language
+
+The localization shown is the first of: the app's language → its sibling (`en-US` ↔ `en-GB`, `es-ES` ↔ `es-419`) →
+the definition's `default_language` → the first of `en-US`, `en-GB`, `es-ES`, `es-419` the definition has.

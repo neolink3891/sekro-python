@@ -195,3 +195,24 @@ Properties and limits:
 - The digest says nothing about the ciphertext: it's for idempotency only, never an integrity check (that's the
   signature, §6).
 
+### 9.1 Template messages
+
+A template message (`POST /v1/messages` with `template`, API 1.0.13; body version 2, kind 2,
+[`MESSAGE_FORMAT.md` §12](MESSAGE_FORMAT.md#12-template-messages-body-version-2)) uses the same key `K` with another
+label, and the body's **template section** in place of the text:
+
+```
+digest = base64url_nopad(HMAC-SHA256(K,
+           "sekro/v2/send-digest-template"
+           ‖ u8(len(client_message_id)) ‖ client_message_id
+           ‖ u8(len(customer_ref)) ‖ customer_ref
+           ‖ in_reply_to                       (16 bytes; zeros if none)
+           ‖ template section))                (the kind-2 body from template_id to the last value: template_id
+                                                with its length byte, version, template_digest, value_count and
+                                                every value, exactly as sealed; no kind byte, no padding)
+```
+
+The same properties as text digests. The label differs, so a text and a template can never share a digest; the
+section holds the template version and digest, so a retry that moved to a newer version is a different message.
+Vectors: [`tests/vectors/business_templates.json`](../tests/vectors/business_templates.json) › `send_digest_template`.
+

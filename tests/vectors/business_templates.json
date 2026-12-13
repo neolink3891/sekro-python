@@ -1,0 +1,1784 @@
+{
+ "format": "sekro-business-templates-v1",
+ "notes": "docs/MESSAGE_FORMAT.md §11–§14 (template definition and digest, body version 2, value forms, URL buttons, language) and docs/ENVELOPE.md §9.1 (the template send digest). Everything here is deterministic. Hex unless a field says otherwise. Ids, refs and templates are fictional. jcs: `value` → `jcs` (the canonical text; `jcs_hex` its UTF-8 bytes) → `sha256` (= the template_digest when `value` is a definition). values: `value` is the canonical form of `type` iff `valid`. template_bodies: `body` → `expected` fields (values sorted by name; `section` = the bytes the template send digest covers), or `unknown` (shown as 'Update Sekro to see this message.') or `malformed`. template_checks: rule 5, body + plain metadata + `definitions[definition]` → `ok` or the failure. language_fallback: `expected` is the localization to show. url_buttons: the URL's trailing {{placeholder}} replaced by `suffix` → `final_url` (null when the suffix isn't a url_suffix value) and `allowed` (https, no userinfo, no port but 443, host = an approved domain or a subdomain of one).",
+ "currency_decimals": {
+  "default": 2,
+  "exceptions": {
+   "BHD": 3,
+   "BIF": 0,
+   "CLF": 4,
+   "CLP": 0,
+   "DJF": 0,
+   "GNF": 0,
+   "IQD": 3,
+   "ISK": 0,
+   "JOD": 3,
+   "JPY": 0,
+   "KMF": 0,
+   "KRW": 0,
+   "KWD": 3,
+   "LYD": 3,
+   "OMR": 3,
+   "PYG": 0,
+   "RWF": 0,
+   "TND": 3,
+   "UGX": 0,
+   "UYW": 4,
+   "VND": 0,
+   "VUV": 0,
+   "XAF": 0,
+   "XOF": 0,
+   "XPF": 0
+  }
+ },
+ "definitions": {
+  "order_ready_v3": {
+   "business_id": "biz_7Qm2xVd9KpL3wRt8",
+   "template_id": "tpl_Or4dR3adyXq1",
+   "version": 3,
+   "name": "order_ready",
+   "category": "utility",
+   "default_language": "en-US",
+   "placeholders": [
+    {
+     "name": "customer",
+     "type": "name"
+    },
+    {
+     "name": "order",
+     "type": "reference"
+    },
+    {
+     "name": "total",
+     "type": "amount"
+    },
+    {
+     "name": "ready_at",
+     "type": "datetime"
+    },
+    {
+     "name": "track",
+     "type": "url_suffix"
+    }
+   ],
+   "buttons": [
+    {
+     "id": "confirm",
+     "type": "quick_reply"
+    },
+    {
+     "id": "change_time",
+     "type": "quick_reply"
+    },
+    {
+     "id": "track",
+     "type": "url",
+     "url": "https://shop.example.com/orders/{{track}}"
+    }
+   ],
+   "localizations": {
+    "en-US": {
+     "header": "Order {{order}} is ready",
+     "body": "Hi {{customer}}, your order ({{total}}) is ready for collection from {{ready_at}}.",
+     "footer": "Example Shop",
+     "buttons": [
+      "I'll collect it",
+      "Change time",
+      "Track order"
+     ]
+    },
+    "es-ES": {
+     "header": "Tu pedido {{order}} está listo",
+     "body": "Hola, {{customer}}: tu pedido ({{total}}) se puede recoger desde el {{ready_at}}.",
+     "footer": "Example Shop",
+     "buttons": [
+      "Lo recogeré",
+      "Cambiar hora",
+      "Ver pedido"
+     ]
+    }
+   }
+  },
+  "booking_reminder_v1": {
+   "business_id": "biz_7Qm2xVd9KpL3wRt8",
+   "template_id": "tpl_B00kingRemnd",
+   "version": 1,
+   "name": "booking_reminder",
+   "category": "utility",
+   "default_language": "en-GB",
+   "placeholders": [
+    {
+     "name": "note",
+     "type": "text"
+    },
+    {
+     "name": "guest",
+     "type": "name"
+    },
+    {
+     "name": "booking",
+     "type": "reference"
+    },
+    {
+     "name": "people",
+     "type": "number"
+    },
+    {
+     "name": "deposit",
+     "type": "amount"
+    },
+    {
+     "name": "day",
+     "type": "date"
+    },
+    {
+     "name": "starts_at",
+     "type": "datetime"
+    },
+    {
+     "name": "path",
+     "type": "url_suffix"
+    }
+   ],
+   "buttons": [
+    {
+     "id": "keep",
+     "type": "quick_reply"
+    },
+    {
+     "id": "manage",
+     "type": "url",
+     "url": "https://bookings.shop.example.com/b/{{path}}"
+    }
+   ],
+   "localizations": {
+    "en-GB": {
+     "body": "Hello {{guest}}, booking {{booking}} for {{people}} on {{day}} ({{starts_at}}). Deposit paid: {{deposit}}. {{note}}",
+     "buttons": [
+      "Keep it",
+      "Manage booking"
+     ]
+    },
+    "es-419": {
+     "header": "Recordatorio · reserva {{booking}}",
+     "body": "Hola, {{guest}}: tu reserva para {{people}} el {{day}} ({{starts_at}}). Depósito: {{deposit}}. {{note}} ¡Te esperamos! 🎉",
+     "footer": "Ñandú Café — «Centro»",
+     "buttons": [
+      "Mantenerla",
+      "Gestionar reserva"
+     ]
+    }
+   }
+  }
+ },
+ "jcs": [
+  {
+   "name": "order_ready, the spec's example (en-US and es-ES: non-ASCII as raw UTF-8)",
+   "value": {
+    "business_id": "biz_7Qm2xVd9KpL3wRt8",
+    "template_id": "tpl_Or4dR3adyXq1",
+    "version": 3,
+    "name": "order_ready",
+    "category": "utility",
+    "default_language": "en-US",
+    "placeholders": [
+     {
+      "name": "customer",
+      "type": "name"
+     },
+     {
+      "name": "order",
+      "type": "reference"
+     },
+     {
+      "name": "total",
+      "type": "amount"
+     },
+     {
+      "name": "ready_at",
+      "type": "datetime"
+     },
+     {
+      "name": "track",
+      "type": "url_suffix"
+     }
+    ],
+    "buttons": [
+     {
+      "id": "confirm",
+      "type": "quick_reply"
+     },
+     {
+      "id": "change_time",
+      "type": "quick_reply"
+     },
+     {
+      "id": "track",
+      "type": "url",
+      "url": "https://shop.example.com/orders/{{track}}"
+     }
+    ],
+    "localizations": {
+     "en-US": {
+      "header": "Order {{order}} is ready",
+      "body": "Hi {{customer}}, your order ({{total}}) is ready for collection from {{ready_at}}.",
+      "footer": "Example Shop",
+      "buttons": [
+       "I'll collect it",
+       "Change time",
+       "Track order"
+      ]
+     },
+     "es-ES": {
+      "header": "Tu pedido {{order}} está listo",
+      "body": "Hola, {{customer}}: tu pedido ({{total}}) se puede recoger desde el {{ready_at}}.",
+      "footer": "Example Shop",
+      "buttons": [
+       "Lo recogeré",
+       "Cambiar hora",
+       "Ver pedido"
+      ]
+     }
+    }
+   },
+   "jcs": "{\"business_id\":\"biz_7Qm2xVd9KpL3wRt8\",\"buttons\":[{\"id\":\"confirm\",\"type\":\"quick_reply\"},{\"id\":\"change_time\",\"type\":\"quick_reply\"},{\"id\":\"track\",\"type\":\"url\",\"url\":\"https://shop.example.com/orders/{{track}}\"}],\"category\":\"utility\",\"default_language\":\"en-US\",\"localizations\":{\"en-US\":{\"body\":\"Hi {{customer}}, your order ({{total}}) is ready for collection from {{ready_at}}.\",\"buttons\":[\"I'll collect it\",\"Change time\",\"Track order\"],\"footer\":\"Example Shop\",\"header\":\"Order {{order}} is ready\"},\"es-ES\":{\"body\":\"Hola, {{customer}}: tu pedido ({{total}}) se puede recoger desde el {{ready_at}}.\",\"buttons\":[\"Lo recogeré\",\"Cambiar hora\",\"Ver pedido\"],\"footer\":\"Example Shop\",\"header\":\"Tu pedido {{order}} está listo\"}},\"name\":\"order_ready\",\"placeholders\":[{\"name\":\"customer\",\"type\":\"name\"},{\"name\":\"order\",\"type\":\"reference\"},{\"name\":\"total\",\"type\":\"amount\"},{\"name\":\"ready_at\",\"type\":\"datetime\"},{\"name\":\"track\",\"type\":\"url_suffix\"}],\"template_id\":\"tpl_Or4dR3adyXq1\",\"version\":3}",
+   "jcs_hex": "7b22627573696e6573735f6964223a2262697a5f37516d32785664394b704c3377527438222c22627574746f6e73223a5b7b226964223a22636f6e6669726d222c2274797065223a22717569636b5f7265706c79227d2c7b226964223a226368616e67655f74696d65222c2274797065223a22717569636b5f7265706c79227d2c7b226964223a22747261636b222c2274797065223a2275726c222c2275726c223a2268747470733a2f2f73686f702e6578616d706c652e636f6d2f6f72646572732f7b7b747261636b7d7d227d5d2c2263617465676f7279223a227574696c697479222c2264656661756c745f6c616e6775616765223a22656e2d5553222c226c6f63616c697a6174696f6e73223a7b22656e2d5553223a7b22626f6479223a224869207b7b637573746f6d65727d7d2c20796f7572206f7264657220287b7b746f74616c7d7d2920697320726561647920666f7220636f6c6c656374696f6e2066726f6d207b7b72656164795f61747d7d2e222c22627574746f6e73223a5b2249276c6c20636f6c6c656374206974222c224368616e67652074696d65222c22547261636b206f72646572225d2c22666f6f746572223a224578616d706c652053686f70222c22686561646572223a224f72646572207b7b6f726465727d7d206973207265616479227d2c2265732d4553223a7b22626f6479223a22486f6c612c207b7b637573746f6d65727d7d3a2074752070656469646f20287b7b746f74616c7d7d29207365207075656465207265636f67657220646573646520656c207b7b72656164795f61747d7d2e222c22627574746f6e73223a5b224c6f207265636f676572c3a9222c2243616d6269617220686f7261222c225665722070656469646f225d2c22666f6f746572223a224578616d706c652053686f70222c22686561646572223a2254752070656469646f207b7b6f726465727d7d20657374c3a1206c6973746f227d7d2c226e616d65223a226f726465725f7265616479222c22706c616365686f6c64657273223a5b7b226e616d65223a22637573746f6d6572222c2274797065223a226e616d65227d2c7b226e616d65223a226f72646572222c2274797065223a227265666572656e6365227d2c7b226e616d65223a22746f74616c222c2274797065223a22616d6f756e74227d2c7b226e616d65223a2272656164795f6174222c2274797065223a226461746574696d65227d2c7b226e616d65223a22747261636b222c2274797065223a2275726c5f737566666978227d5d2c2274656d706c6174655f6964223a2274706c5f4f7234645233616479587131222c2276657273696f6e223a337d",
+   "sha256": "6c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab459"
+  },
+  {
+   "name": "booking_reminder: every placeholder type, en-GB and es-419, emoji, «», —, ·",
+   "value": {
+    "business_id": "biz_7Qm2xVd9KpL3wRt8",
+    "template_id": "tpl_B00kingRemnd",
+    "version": 1,
+    "name": "booking_reminder",
+    "category": "utility",
+    "default_language": "en-GB",
+    "placeholders": [
+     {
+      "name": "note",
+      "type": "text"
+     },
+     {
+      "name": "guest",
+      "type": "name"
+     },
+     {
+      "name": "booking",
+      "type": "reference"
+     },
+     {
+      "name": "people",
+      "type": "number"
+     },
+     {
+      "name": "deposit",
+      "type": "amount"
+     },
+     {
+      "name": "day",
+      "type": "date"
+     },
+     {
+      "name": "starts_at",
+      "type": "datetime"
+     },
+     {
+      "name": "path",
+      "type": "url_suffix"
+     }
+    ],
+    "buttons": [
+     {
+      "id": "keep",
+      "type": "quick_reply"
+     },
+     {
+      "id": "manage",
+      "type": "url",
+      "url": "https://bookings.shop.example.com/b/{{path}}"
+     }
+    ],
+    "localizations": {
+     "en-GB": {
+      "body": "Hello {{guest}}, booking {{booking}} for {{people}} on {{day}} ({{starts_at}}). Deposit paid: {{deposit}}. {{note}}",
+      "buttons": [
+       "Keep it",
+       "Manage booking"
+      ]
+     },
+     "es-419": {
+      "header": "Recordatorio · reserva {{booking}}",
+      "body": "Hola, {{guest}}: tu reserva para {{people}} el {{day}} ({{starts_at}}). Depósito: {{deposit}}. {{note}} ¡Te esperamos! 🎉",
+      "footer": "Ñandú Café — «Centro»",
+      "buttons": [
+       "Mantenerla",
+       "Gestionar reserva"
+      ]
+     }
+    }
+   },
+   "jcs": "{\"business_id\":\"biz_7Qm2xVd9KpL3wRt8\",\"buttons\":[{\"id\":\"keep\",\"type\":\"quick_reply\"},{\"id\":\"manage\",\"type\":\"url\",\"url\":\"https://bookings.shop.example.com/b/{{path}}\"}],\"category\":\"utility\",\"default_language\":\"en-GB\",\"localizations\":{\"en-GB\":{\"body\":\"Hello {{guest}}, booking {{booking}} for {{people}} on {{day}} ({{starts_at}}). Deposit paid: {{deposit}}. {{note}}\",\"buttons\":[\"Keep it\",\"Manage booking\"]},\"es-419\":{\"body\":\"Hola, {{guest}}: tu reserva para {{people}} el {{day}} ({{starts_at}}). Depósito: {{deposit}}. {{note}} ¡Te esperamos! 🎉\",\"buttons\":[\"Mantenerla\",\"Gestionar reserva\"],\"footer\":\"Ñandú Café — «Centro»\",\"header\":\"Recordatorio · reserva {{booking}}\"}},\"name\":\"booking_reminder\",\"placeholders\":[{\"name\":\"note\",\"type\":\"text\"},{\"name\":\"guest\",\"type\":\"name\"},{\"name\":\"booking\",\"type\":\"reference\"},{\"name\":\"people\",\"type\":\"number\"},{\"name\":\"deposit\",\"type\":\"amount\"},{\"name\":\"day\",\"type\":\"date\"},{\"name\":\"starts_at\",\"type\":\"datetime\"},{\"name\":\"path\",\"type\":\"url_suffix\"}],\"template_id\":\"tpl_B00kingRemnd\",\"version\":1}",
+   "jcs_hex": "7b22627573696e6573735f6964223a2262697a5f37516d32785664394b704c3377527438222c22627574746f6e73223a5b7b226964223a226b656570222c2274797065223a22717569636b5f7265706c79227d2c7b226964223a226d616e616765222c2274797065223a2275726c222c2275726c223a2268747470733a2f2f626f6f6b696e67732e73686f702e6578616d706c652e636f6d2f622f7b7b706174687d7d227d5d2c2263617465676f7279223a227574696c697479222c2264656661756c745f6c616e6775616765223a22656e2d4742222c226c6f63616c697a6174696f6e73223a7b22656e2d4742223a7b22626f6479223a2248656c6c6f207b7b67756573747d7d2c20626f6f6b696e67207b7b626f6f6b696e677d7d20666f72207b7b70656f706c657d7d206f6e207b7b6461797d7d20287b7b7374617274735f61747d7d292e204465706f73697420706169643a207b7b6465706f7369747d7d2e207b7b6e6f74657d7d222c22627574746f6e73223a5b224b656570206974222c224d616e61676520626f6f6b696e67225d7d2c2265732d343139223a7b22626f6479223a22486f6c612c207b7b67756573747d7d3a20747520726573657276612070617261207b7b70656f706c657d7d20656c207b7b6461797d7d20287b7b7374617274735f61747d7d292e20446570c3b37369746f3a207b7b6465706f7369747d7d2e207b7b6e6f74657d7d20c2a15465206573706572616d6f732120f09f8e89222c22627574746f6e73223a5b224d616e74656e65726c61222c2247657374696f6e61722072657365727661225d2c22666f6f746572223a22c391616e64c3ba20436166c3a920e2809420c2ab43656e74726fc2bb222c22686561646572223a225265636f726461746f72696f20c2b72072657365727661207b7b626f6f6b696e677d7d227d7d2c226e616d65223a22626f6f6b696e675f72656d696e646572222c22706c616365686f6c64657273223a5b7b226e616d65223a226e6f7465222c2274797065223a2274657874227d2c7b226e616d65223a226775657374222c2274797065223a226e616d65227d2c7b226e616d65223a22626f6f6b696e67222c2274797065223a227265666572656e6365227d2c7b226e616d65223a2270656f706c65222c2274797065223a226e756d626572227d2c7b226e616d65223a226465706f736974222c2274797065223a22616d6f756e74227d2c7b226e616d65223a22646179222c2274797065223a2264617465227d2c7b226e616d65223a227374617274735f6174222c2274797065223a226461746574696d65227d2c7b226e616d65223a2270617468222c2274797065223a2275726c5f737566666978227d5d2c2274656d706c6174655f6964223a2274706c5f4230306b696e6752656d6e64222c2276657273696f6e223a317d",
+   "sha256": "d589d771e833054cc4da11c1e8d26b379b36e6bca23ae08f20a6c413fbfde8ce"
+  },
+  {
+   "name": "JCS: object keys sorted by UTF-16 code units, RFC 8785 §3.2.3's example: \\r (0x000d) < 1 < U+0080 < ö < € (0x20ac) < 😀 (surrogates 0xd83d 0xde00) < U+FB33 (0xfb33): not by code point, 😀 sorts before U+FB33",
+   "value": {
+    "€": "Euro Sign",
+    "\r": "Carriage Return",
+    "דּ": "Hebrew Letter Dalet With Dagesh",
+    "1": "One",
+    "😀": "Emoji: Grinning Face",
+    "": "Control",
+    "ö": "Latin Small Letter O With Diaeresis"
+   },
+   "jcs": "{\"\\r\":\"Carriage Return\",\"1\":\"One\",\"\":\"Control\",\"ö\":\"Latin Small Letter O With Diaeresis\",\"€\":\"Euro Sign\",\"😀\":\"Emoji: Grinning Face\",\"דּ\":\"Hebrew Letter Dalet With Dagesh\"}",
+   "jcs_hex": "7b225c72223a2243617272696167652052657475726e222c2231223a224f6e65222c22c280223a22436f6e74726f6c222c22c3b6223a224c6174696e20536d616c6c204c6574746572204f205769746820446961657265736973222c22e282ac223a224575726f205369676e222c22f09f9880223a22456d6f6a693a204772696e6e696e672046616365222c22efacb3223a22486562726577204c65747465722044616c6574205769746820446167657368227d",
+   "sha256": "5e321556d22018a9656991a9e94f77ec175fa193e52a2429d312f8419ec8b08c"
+  },
+  {
+   "name": "JCS: string escapes (\" \\ \\b \\t \\n \\f \\r, other C0 as \\u00xx lower-case, DEL and U+2028 as is)",
+   "value": {
+    "s": "q\" b\\ \b\t\n\f\r \u0001\u001f    é"
+   },
+   "jcs": "{\"s\":\"q\\\" b\\\\ \\b\\t\\n\\f\\r \\u0001\\u001f    é\"}",
+   "jcs_hex": "7b2273223a22715c2220625c5c205c625c745c6e5c665c72205c75303030315c7530303166207f20e280a820c3a9227d",
+   "sha256": "05f5768f3ffc4a6bdc4459db726005252c026c7e9db508a85ec848ef2a00acf0"
+  },
+  {
+   "name": "JCS: integers, literals, nesting, empty containers",
+   "value": {
+    "z": [
+     0,
+     -1,
+     9007199254740991,
+     -9007199254740991
+    ],
+    "a": [
+     true,
+     false,
+     null
+    ],
+    "m": {
+     "": [],
+     "x": {}
+    }
+   },
+   "jcs": "{\"a\":[true,false,null],\"m\":{\"\":[],\"x\":{}},\"z\":[0,-1,9007199254740991,-9007199254740991]}",
+   "jcs_hex": "7b2261223a5b747275652c66616c73652c6e756c6c5d2c226d223a7b22223a5b5d2c2278223a7b7d7d2c227a223a5b302c2d312c393030373139393235343734303939312c2d393030373139393235343734303939315d7d",
+   "sha256": "e61a26489818a58612e87505b930d8ce1995f1b10c784bd5f83667dfc1543748"
+  }
+ ],
+ "values": [
+  {
+   "name": "text: plain",
+   "type": "text",
+   "value": "Leave it with the concierge",
+   "valid": true
+  },
+  {
+   "name": "text: non-ASCII and emoji",
+   "type": "text",
+   "value": "Café «Ñandú» — 2º piso 🎉",
+   "valid": true
+  },
+  {
+   "name": "text: 100 characters",
+   "type": "text",
+   "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "valid": true
+  },
+  {
+   "name": "text: 101 characters",
+   "type": "text",
+   "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+   "valid": false
+  },
+  {
+   "name": "text: 100 characters, 200 bytes",
+   "type": "text",
+   "value": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+   "valid": true
+  },
+  {
+   "name": "text: empty",
+   "type": "text",
+   "value": "",
+   "valid": false
+  },
+  {
+   "name": "text: a newline (text values have none)",
+   "type": "text",
+   "value": "line 1\nline 2",
+   "valid": false
+  },
+  {
+   "name": "text: a carriage return",
+   "type": "text",
+   "value": "a\rb",
+   "valid": false
+  },
+  {
+   "name": "text: a tab",
+   "type": "text",
+   "value": "a\tb",
+   "valid": false
+  },
+  {
+   "name": "text: U+0085",
+   "type": "text",
+   "value": "ab",
+   "valid": false
+  },
+  {
+   "name": "text: U+202E bidi override",
+   "type": "text",
+   "value": "a‮b",
+   "valid": false
+  },
+  {
+   "name": "text: U+2067 bidi isolate",
+   "type": "text",
+   "value": "a⁧b",
+   "valid": false
+  },
+  {
+   "name": "text: U+200F right-to-left mark (allowed, as in the text rule)",
+   "type": "text",
+   "value": "a‏b",
+   "valid": true
+  },
+  {
+   "name": "text: braces are just text in a value",
+   "type": "text",
+   "value": "{{customer}}",
+   "valid": true
+  },
+  {
+   "name": "name: plain",
+   "type": "name",
+   "value": "Ana",
+   "valid": true
+  },
+  {
+   "name": "name: non-ASCII, apostrophe, hyphen",
+   "type": "name",
+   "value": "Zoë O'Brien-Núñez",
+   "valid": true
+  },
+  {
+   "name": "name: 60 characters",
+   "type": "name",
+   "value": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+   "valid": true
+  },
+  {
+   "name": "name: 61 characters",
+   "type": "name",
+   "value": "NNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNNN",
+   "valid": false
+  },
+  {
+   "name": "name: a newline",
+   "type": "name",
+   "value": "Ana\nSmith",
+   "valid": false
+  },
+  {
+   "name": "reference: plain",
+   "type": "reference",
+   "value": "A1042",
+   "valid": true
+  },
+  {
+   "name": "reference: every allowed punctuation: # / . _ -",
+   "type": "reference",
+   "value": "INV/2026-12/#42_b.v2",
+   "valid": true
+  },
+  {
+   "name": "reference: 32 characters",
+   "type": "reference",
+   "value": "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+   "valid": true
+  },
+  {
+   "name": "reference: 33 characters",
+   "type": "reference",
+   "value": "RRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRRR",
+   "valid": false
+  },
+  {
+   "name": "reference: a space",
+   "type": "reference",
+   "value": "A 1042",
+   "valid": false
+  },
+  {
+   "name": "reference: non-ASCII",
+   "type": "reference",
+   "value": "A1042é",
+   "valid": false
+  },
+  {
+   "name": "reference: a colon",
+   "type": "reference",
+   "value": "A:1042",
+   "valid": false
+  },
+  {
+   "name": "number: zero",
+   "type": "number",
+   "value": "0",
+   "valid": true
+  },
+  {
+   "name": "number: negative, one decimal",
+   "type": "number",
+   "value": "-12.5",
+   "valid": true
+  },
+  {
+   "name": "number: 15 integer digits, 6 decimals",
+   "type": "number",
+   "value": "123456789012345.123456",
+   "valid": true
+  },
+  {
+   "name": "number: 16 integer digits",
+   "type": "number",
+   "value": "1234567890123456",
+   "valid": false
+  },
+  {
+   "name": "number: 7 decimals",
+   "type": "number",
+   "value": "1.1234567",
+   "valid": false
+  },
+  {
+   "name": "number: leading zeros (allowed by the pattern)",
+   "type": "number",
+   "value": "007",
+   "valid": true
+  },
+  {
+   "name": "number: a plus sign",
+   "type": "number",
+   "value": "+1",
+   "valid": false
+  },
+  {
+   "name": "number: a dot without decimals",
+   "type": "number",
+   "value": "1.",
+   "valid": false
+  },
+  {
+   "name": "number: no integer digit",
+   "type": "number",
+   "value": ".5",
+   "valid": false
+  },
+  {
+   "name": "number: a decimal comma",
+   "type": "number",
+   "value": "1,5",
+   "valid": false
+  },
+  {
+   "name": "number: an exponent",
+   "type": "number",
+   "value": "1e3",
+   "valid": false
+  },
+  {
+   "name": "number: a group separator",
+   "type": "number",
+   "value": "1 000",
+   "valid": false
+  },
+  {
+   "name": "amount: EUR: 2 decimals",
+   "type": "amount",
+   "value": "24.50 EUR",
+   "valid": true
+  },
+  {
+   "name": "amount: fewer decimals than the currency has: allowed",
+   "type": "amount",
+   "value": "24.5 EUR",
+   "valid": true
+  },
+  {
+   "name": "amount: no decimals",
+   "type": "amount",
+   "value": "24 EUR",
+   "valid": true
+  },
+  {
+   "name": "amount: EUR: 3 decimals",
+   "type": "amount",
+   "value": "24.505 EUR",
+   "valid": false
+  },
+  {
+   "name": "amount: negative",
+   "type": "amount",
+   "value": "-5.00 USD",
+   "valid": true
+  },
+  {
+   "name": "amount: JPY: 0 decimals",
+   "type": "amount",
+   "value": "1500 JPY",
+   "valid": true
+  },
+  {
+   "name": "amount: JPY: 1 decimal",
+   "type": "amount",
+   "value": "1500.0 JPY",
+   "valid": false
+  },
+  {
+   "name": "amount: CLP: 0 decimals",
+   "type": "amount",
+   "value": "1000 CLP",
+   "valid": true
+  },
+  {
+   "name": "amount: KWD: 3 decimals",
+   "type": "amount",
+   "value": "7.125 KWD",
+   "valid": true
+  },
+  {
+   "name": "amount: KWD: 4 decimals",
+   "type": "amount",
+   "value": "7.1250 KWD",
+   "valid": false
+  },
+  {
+   "name": "amount: CLF: 4 decimals",
+   "type": "amount",
+   "value": "1.2345 CLF",
+   "valid": true
+  },
+  {
+   "name": "amount: an unlisted code of three capitals: 2 decimals",
+   "type": "amount",
+   "value": "1.23 XYZ",
+   "valid": true
+  },
+  {
+   "name": "amount: an unlisted code: 3 decimals",
+   "type": "amount",
+   "value": "1.234 XYZ",
+   "valid": false
+  },
+  {
+   "name": "amount: lower-case code",
+   "type": "amount",
+   "value": "24.50 eur",
+   "valid": false
+  },
+  {
+   "name": "amount: no space",
+   "type": "amount",
+   "value": "24.50EUR",
+   "valid": false
+  },
+  {
+   "name": "amount: two spaces",
+   "type": "amount",
+   "value": "24.50  EUR",
+   "valid": false
+  },
+  {
+   "name": "amount: code first",
+   "type": "amount",
+   "value": "EUR 24.50",
+   "valid": false
+  },
+  {
+   "name": "amount: a symbol",
+   "type": "amount",
+   "value": "€24.50",
+   "valid": false
+  },
+  {
+   "name": "amount: four letters",
+   "type": "amount",
+   "value": "24.50 EURO",
+   "valid": false
+  },
+  {
+   "name": "date: plain",
+   "type": "date",
+   "value": "2026-12-20",
+   "valid": true
+  },
+  {
+   "name": "date: leap day",
+   "type": "date",
+   "value": "2028-02-29",
+   "valid": true
+  },
+  {
+   "name": "date: not a leap year",
+   "type": "date",
+   "value": "2026-02-29",
+   "valid": false
+  },
+  {
+   "name": "date: month 13",
+   "type": "date",
+   "value": "2026-13-01",
+   "valid": false
+  },
+  {
+   "name": "date: a date-time",
+   "type": "date",
+   "value": "2026-12-20T17:00:00Z",
+   "valid": false
+  },
+  {
+   "name": "date: another layout",
+   "type": "date",
+   "value": "20/12/2026",
+   "valid": false
+  },
+  {
+   "name": "date: missing zeros",
+   "type": "date",
+   "value": "2026-1-5",
+   "valid": false
+  },
+  {
+   "name": "datetime: UTC",
+   "type": "datetime",
+   "value": "2026-12-20T17:00:00Z",
+   "valid": true
+  },
+  {
+   "name": "datetime: an offset",
+   "type": "datetime",
+   "value": "2026-12-20T18:00:00+01:00",
+   "valid": true
+  },
+  {
+   "name": "datetime: a negative offset",
+   "type": "datetime",
+   "value": "2026-12-20T12:00:00-05:00",
+   "valid": true
+  },
+  {
+   "name": "datetime: +00:00",
+   "type": "datetime",
+   "value": "2026-12-20T17:00:00+00:00",
+   "valid": true
+  },
+  {
+   "name": "datetime: fractional seconds",
+   "type": "datetime",
+   "value": "2026-12-20T17:00:00.000Z",
+   "valid": false
+  },
+  {
+   "name": "datetime: no seconds",
+   "type": "datetime",
+   "value": "2026-12-20T17:00Z",
+   "valid": false
+  },
+  {
+   "name": "datetime: no offset",
+   "type": "datetime",
+   "value": "2026-12-20T17:00:00",
+   "valid": false
+  },
+  {
+   "name": "datetime: lower-case t and z",
+   "type": "datetime",
+   "value": "2026-12-20t17:00:00z",
+   "valid": false
+  },
+  {
+   "name": "datetime: a space for T",
+   "type": "datetime",
+   "value": "2026-12-20 17:00:00Z",
+   "valid": false
+  },
+  {
+   "name": "datetime: hour 24",
+   "type": "datetime",
+   "value": "2026-12-20T24:00:00Z",
+   "valid": false
+  },
+  {
+   "name": "datetime: a leap second",
+   "type": "datetime",
+   "value": "2026-12-31T23:59:60Z",
+   "valid": false
+  },
+  {
+   "name": "datetime: offset hour 24",
+   "type": "datetime",
+   "value": "2026-12-20T17:00:00+24:00",
+   "valid": false
+  },
+  {
+   "name": "datetime: offset without a colon",
+   "type": "datetime",
+   "value": "2026-12-20T17:00:00+0100",
+   "valid": false
+  },
+  {
+   "name": "datetime: no such day",
+   "type": "datetime",
+   "value": "2026-02-30T17:00:00Z",
+   "valid": false
+  },
+  {
+   "name": "url_suffix: plain",
+   "type": "url_suffix",
+   "value": "A1042",
+   "valid": true
+  },
+  {
+   "name": "url_suffix: every allowed punctuation",
+   "type": "url_suffix",
+   "value": "orders/A1042?ref=sms&lang=es%2DES+x~y_z.",
+   "valid": true
+  },
+  {
+   "name": "url_suffix: 200 characters",
+   "type": "url_suffix",
+   "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+   "valid": true
+  },
+  {
+   "name": "url_suffix: 201 characters",
+   "type": "url_suffix",
+   "value": "uuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuuu",
+   "valid": false
+  },
+  {
+   "name": "url_suffix: @",
+   "type": "url_suffix",
+   "value": "a@evil.example",
+   "valid": false
+  },
+  {
+   "name": "url_suffix: a colon",
+   "type": "url_suffix",
+   "value": "https://evil.example",
+   "valid": false
+  },
+  {
+   "name": "url_suffix: #",
+   "type": "url_suffix",
+   "value": "a#b",
+   "valid": false
+  },
+  {
+   "name": "url_suffix: a space",
+   "type": "url_suffix",
+   "value": "a b",
+   "valid": false
+  },
+  {
+   "name": "url_suffix: a backslash",
+   "type": "url_suffix",
+   "value": "a\\b",
+   "valid": false
+  }
+ ],
+ "template_bodies": [
+  {
+   "name": "kind 2: order_ready v3, five values sorted by name",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432000000000000000000000000000000000000000000000000",
+   "expected": {
+    "direction": 1,
+    "kind": 2,
+    "business_id": "biz_7Qm2xVd9KpL3wRt8",
+    "customer_ref": "cr_gIGFCthvrbQcbnZFf2ICJ-PfqQ0yylhv0Que-Ne-9W4",
+    "in_reply_to": null,
+    "template_id": "tpl_Or4dR3adyXq1",
+    "version": 3,
+    "template_digest": "6c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab459",
+    "values": [
+     {
+      "name": "customer",
+      "type": "name",
+      "value": "Ana"
+     },
+     {
+      "name": "order",
+      "type": "reference",
+      "value": "A1042"
+     },
+     {
+      "name": "ready_at",
+      "type": "datetime",
+      "value": "2026-12-20T17:00:00Z"
+     },
+     {
+      "name": "total",
+      "type": "amount",
+      "value": "24.50 EUR"
+     },
+     {
+      "name": "track",
+      "type": "url_suffix",
+      "value": "A1042"
+     }
+    ]
+   },
+   "section": "1074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432"
+  },
+  {
+   "name": "kind 2: every value type, non-ASCII values, in_reply_to set",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d3957342d865e810d3e4d866a29fc88fbf91e5f021074706c5f4230306b696e6752656d6e640001d589d771e833054cc4da11c1e8d26b379b36e6bca23ae08f20a6c413fbfde8ce0807626f6f6b696e6703000a424b2d323032362f37370364617906000a323032362d31322d3234076465706f73697405000831353030204a505905677565737402000c5a6fc3ab204ec3bac3b1657a046e6f746501001c4d657361206a756e746f2061206c612076656e74616e6120f09f8e84047061746808000a37373f6c616e673d65730670656f706c6504000134097374617274735f6174070019323032362d31322d32345432303a33303a30302d30333a3030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": {
+    "direction": 1,
+    "kind": 2,
+    "business_id": "biz_7Qm2xVd9KpL3wRt8",
+    "customer_ref": "cr_gIGFCthvrbQcbnZFf2ICJ-PfqQ0yylhv0Que-Ne-9W4",
+    "in_reply_to": "2d865e810d3e4d866a29fc88fbf91e5f",
+    "template_id": "tpl_B00kingRemnd",
+    "version": 1,
+    "template_digest": "d589d771e833054cc4da11c1e8d26b379b36e6bca23ae08f20a6c413fbfde8ce",
+    "values": [
+     {
+      "name": "booking",
+      "type": "reference",
+      "value": "BK-2026/77"
+     },
+     {
+      "name": "day",
+      "type": "date",
+      "value": "2026-12-24"
+     },
+     {
+      "name": "deposit",
+      "type": "amount",
+      "value": "1500 JPY"
+     },
+     {
+      "name": "guest",
+      "type": "name",
+      "value": "Zoë Núñez"
+     },
+     {
+      "name": "note",
+      "type": "text",
+      "value": "Mesa junto a la ventana 🎄"
+     },
+     {
+      "name": "path",
+      "type": "url_suffix",
+      "value": "77?lang=es"
+     },
+     {
+      "name": "people",
+      "type": "number",
+      "value": "4"
+     },
+     {
+      "name": "starts_at",
+      "type": "datetime",
+      "value": "2026-12-24T20:30:00-03:00"
+     }
+    ]
+   },
+   "section": "1074706c5f4230306b696e6752656d6e640001d589d771e833054cc4da11c1e8d26b379b36e6bca23ae08f20a6c413fbfde8ce0807626f6f6b696e6703000a424b2d323032362f37370364617906000a323032362d31322d3234076465706f73697405000831353030204a505905677565737402000c5a6fc3ab204ec3bac3b1657a046e6f746501001c4d657361206a756e746f2061206c612076656e74616e6120f09f8e84047061746808000a37373f6c616e673d65730670656f706c6504000134097374617274735f6174070019323032362d31322d32345432303a33303a30302d30333a3030"
+  },
+  {
+   "name": "kind 2: no values (value_count 0)",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f72346452336164795871310001ebd008b953e8abc5ff70d4324fb86c27951531e2c725ab3874b19e146ed3a91a00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": {
+    "direction": 1,
+    "kind": 2,
+    "business_id": "biz_7Qm2xVd9KpL3wRt8",
+    "customer_ref": "cr_gIGFCthvrbQcbnZFf2ICJ-PfqQ0yylhv0Que-Ne-9W4",
+    "in_reply_to": null,
+    "template_id": "tpl_Or4dR3adyXq1",
+    "version": 1,
+    "template_digest": "ebd008b953e8abc5ff70d4324fb86c27951531e2c725ab3874b19e146ed3a91a",
+    "values": []
+   },
+   "section": "1074706c5f4f72346452336164795871310001ebd008b953e8abc5ff70d4324fb86c27951531e2c725ab3874b19e146ed3a91a00"
+  },
+  {
+   "name": "kind 2: 11 values (the most)",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f72346452336164795871310001c0d52b93bb272b039b0b30b5201f1ab2338f94d7329f946384e4842eae7c67480b037030300300025230037030310300025231037030320300025232037030330300025233037030340300025234037030350300025235037030360300025236037030370300025237037030380300025238037030390300025239037031300300035231300000000000000000000000000000000000",
+   "expected": {
+    "direction": 1,
+    "kind": 2,
+    "business_id": "biz_7Qm2xVd9KpL3wRt8",
+    "customer_ref": "cr_gIGFCthvrbQcbnZFf2ICJ-PfqQ0yylhv0Que-Ne-9W4",
+    "in_reply_to": null,
+    "template_id": "tpl_Or4dR3adyXq1",
+    "version": 1,
+    "template_digest": "c0d52b93bb272b039b0b30b5201f1ab2338f94d7329f946384e4842eae7c6748",
+    "values": [
+     {
+      "name": "p00",
+      "type": "reference",
+      "value": "R0"
+     },
+     {
+      "name": "p01",
+      "type": "reference",
+      "value": "R1"
+     },
+     {
+      "name": "p02",
+      "type": "reference",
+      "value": "R2"
+     },
+     {
+      "name": "p03",
+      "type": "reference",
+      "value": "R3"
+     },
+     {
+      "name": "p04",
+      "type": "reference",
+      "value": "R4"
+     },
+     {
+      "name": "p05",
+      "type": "reference",
+      "value": "R5"
+     },
+     {
+      "name": "p06",
+      "type": "reference",
+      "value": "R6"
+     },
+     {
+      "name": "p07",
+      "type": "reference",
+      "value": "R7"
+     },
+     {
+      "name": "p08",
+      "type": "reference",
+      "value": "R8"
+     },
+     {
+      "name": "p09",
+      "type": "reference",
+      "value": "R9"
+     },
+     {
+      "name": "p10",
+      "type": "reference",
+      "value": "R10"
+     }
+    ]
+   },
+   "section": "1074706c5f4f72346452336164795871310001c0d52b93bb272b039b0b30b5201f1ab2338f94d7329f946384e4842eae7c67480b03703030030002523003703031030002523103703032030002523203703033030002523303703034030002523403703035030002523503703036030002523603703037030002523703703038030002523803703039030002523903703130030003523130"
+  },
+  {
+   "name": "kind 2: a 100-character, 200-byte text value",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f72346452336164795871310001c0d52b93bb272b039b0b30b5201f1ab2338f94d7329f946384e4842eae7c674801046e6f74650100c8c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": {
+    "direction": 1,
+    "kind": 2,
+    "business_id": "biz_7Qm2xVd9KpL3wRt8",
+    "customer_ref": "cr_gIGFCthvrbQcbnZFf2ICJ-PfqQ0yylhv0Que-Ne-9W4",
+    "in_reply_to": null,
+    "template_id": "tpl_Or4dR3adyXq1",
+    "version": 1,
+    "template_digest": "c0d52b93bb272b039b0b30b5201f1ab2338f94d7329f946384e4842eae7c6748",
+    "values": [
+     {
+      "name": "note",
+      "type": "text",
+      "value": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+     }
+    ]
+   },
+   "section": "1074706c5f4f72346452336164795871310001c0d52b93bb272b039b0b30b5201f1ab2338f94d7329f946384e4842eae7c674801046e6f74650100c8c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9"
+  },
+  {
+   "name": "kind 3: button reply 'confirm' to order_ready v3",
+   "body": "02021462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d395734a7a41fb8e5d4cea851b94a14f3774658031074706c5f4f7234645233616479587131000307636f6e6669726d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": {
+    "direction": 2,
+    "kind": 3,
+    "business_id": "biz_7Qm2xVd9KpL3wRt8",
+    "customer_ref": "cr_gIGFCthvrbQcbnZFf2ICJ-PfqQ0yylhv0Que-Ne-9W4",
+    "in_reply_to": "a7a41fb8e5d4cea851b94a14f3774658",
+    "template_id": "tpl_Or4dR3adyXq1",
+    "version": 3,
+    "button_id": "confirm"
+   }
+  },
+  {
+   "name": "kind 3: button id with digits and _",
+   "body": "02021462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d395734a7a41fb8e5d4cea851b94a14f3774658031074706c5f4f7234645233616479587131ffff0d6368616e67655f74696d655f3200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": {
+    "direction": 2,
+    "kind": 3,
+    "business_id": "biz_7Qm2xVd9KpL3wRt8",
+    "customer_ref": "cr_gIGFCthvrbQcbnZFf2ICJ-PfqQ0yylhv0Que-Ne-9W4",
+    "in_reply_to": "a7a41fb8e5d4cea851b94a14f3774658",
+    "template_id": "tpl_Or4dR3adyXq1",
+    "version": 65535,
+    "button_id": "change_time_2"
+   }
+  },
+  {
+   "name": "kind 0",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000001074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432000000000000000000000000000000000000000000000000",
+   "expected": "unknown"
+  },
+  {
+   "name": "kind 4",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000041074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432000000000000000000000000000000000000000000000000",
+   "expected": "unknown"
+  },
+  {
+   "name": "kind 255 (the rest isn't read)",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "unknown"
+  },
+  {
+   "name": "value type 9 (otherwise well formed)",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab459010178090008616e797468696e670000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "unknown"
+  },
+  {
+   "name": "value type 0",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab459010178000008616e797468696e670000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "unknown"
+  },
+  {
+   "name": "body_version 3",
+   "body": "03011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432000000000000000000000000000000000000000000000000",
+   "expected": "unknown"
+  },
+  {
+   "name": "kind 2 sent by the user (direction 2)",
+   "body": "02021462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "kind 3 sent by the business (direction 1)",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d395734a7a41fb8e5d4cea851b94a14f3774658031074706c5f4f7234645233616479587131000307636f6e6669726d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "direction 3",
+   "body": "02031462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "values out of order",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab45902056f72646572030005413130343208637573746f6d6572020003416e6100000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "a duplicate value name",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590208637573746f6d6572020003416e6108637573746f6d6572020003416e61000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "value_count 12",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590c037030300300015203703031030001520370303203000152037030330300015203703034030001520370303503000152037030360300015203703037030001520370303803000152037030390300015203703130030001520370313103000152000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "value_count larger than the values present",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590608637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "value name with a capital",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590108437573746f6d6572020003416e61000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "value name empty",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590100020003416e610000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "value empty",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590108637573746f6d6572020000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "value not UTF-8",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590108637573746f6d6572020002c32800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "text value with a newline",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab45901046e6f7465010003610a6200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "name value of 61 characters",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590108637573746f6d657202003d4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e4e0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "reference with a space",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab45901056f72646572030006412031303432000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "number 1e3",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab45901016e04000331653300000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "amount with too many decimals for JPY",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590105746f74616c050007312e35204a50590000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "amount with a lower-case code",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590105746f74616c050008312e35302065757200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "date 2026-02-30",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab459010364617906000a323032362d30322d333000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "datetime with fractional seconds",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab459010174070016323032362d31322d32305431373a30303a30302e355a000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "datetime without an offset",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab459010174070013323032362d31322d32305431373a30303a3030000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "url_suffix with @",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590105747261636b08000e61406576696c2e6578616d706c6500000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "template_id without the tpl_ prefix",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000020f4f723464523361647958713161626300036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b080005413130343200000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "template_id with a space",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000020e74706c5f4f72346420523361647900036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b08000541313034320000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "version 0",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f7234645233616479587131000000000000000000000000000000000000000000000000000000000000000000000508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "button reply without in_reply_to",
+   "body": "02021462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000031074706c5f4f7234645233616479587131000307636f6e6669726d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "button_id with a capital",
+   "body": "02021462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d395734a7a41fb8e5d4cea851b94a14f3774658031074706c5f4f7234645233616479587131000307436f6e6669726d00000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "button_id empty",
+   "body": "02021462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d395734a7a41fb8e5d4cea851b94a14f3774658031074706c5f4f72346452336164795871310003000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "trailing non-zero byte after the last value",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432000000000000000000000000000000000000000000000001",
+   "expected": "malformed"
+  },
+  {
+   "name": "padding of 256 bytes or more",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b080005413130343200000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "length not a multiple of 256",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b08000541313034320000000000000000000000000000000000000000000000",
+   "expected": "malformed"
+  },
+  {
+   "name": "no padding at all",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432",
+   "expected": "malformed"
+  },
+  {
+   "name": "truncated inside the digest",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125",
+   "expected": "malformed"
+  },
+  {
+   "name": "an unknown value type and bad padding: malformed wins",
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab459010178090008616e797468696e670000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000001",
+   "expected": "malformed"
+  }
+ ],
+ "template_checks": [
+  {
+   "name": "matches",
+   "definition": "order_ready_v3",
+   "metadata": {
+    "template_id": "tpl_Or4dR3adyXq1",
+    "version": 3
+   },
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432000000000000000000000000000000000000000000000000",
+   "result": "ok"
+  },
+  {
+   "name": "signed over another wording (the server changed one word)",
+   "definition": "order_ready_v3",
+   "metadata": {
+    "template_id": "tpl_Or4dR3adyXq1",
+    "version": 3
+   },
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f72346452336164795871310003dbfda92315ce2fdd2a6dc9822a83bb2bf1f7034ead196e7d2970dee9c6a53c1a0508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432000000000000000000000000000000000000000000000000",
+   "result": "digest"
+  },
+  {
+   "name": "plain metadata names version 4, the body version 3",
+   "definition": "order_ready_v3",
+   "metadata": {
+    "template_id": "tpl_Or4dR3adyXq1",
+    "version": 4
+   },
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432000000000000000000000000000000000000000000000000",
+   "result": "metadata"
+  },
+  {
+   "name": "a value missing",
+   "definition": "order_ready_v3",
+   "metadata": {
+    "template_id": "tpl_Or4dR3adyXq1",
+    "version": 3
+   },
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590408637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e3530204555520000000000000000000000000000000000000000000000000000000000000000000000000000",
+   "result": "missing_value"
+  },
+  {
+   "name": "an undeclared value",
+   "definition": "order_ready_v3",
+   "metadata": {
+    "template_id": "tpl_Or4dR3adyXq1",
+    "version": 3
+   },
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590608637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a037469700400013205746f74616c05000932342e35302045555205747261636b080005413130343200000000000000000000000000000000",
+   "result": "unexpected_value"
+  },
+  {
+   "name": "a declared value with another type",
+   "definition": "order_ready_v3",
+   "metadata": {
+    "template_id": "tpl_Or4dR3adyXq1",
+    "version": 3
+   },
+   "body": "02011462697a5f37516d32785664394b704c33775274382e63725f674947464374687672625163626e5a46663249434a2d506671513079796c6876305175652d4e652d39573400000000000000000000000000000000021074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572010003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432000000000000000000000000000000000000000000000000",
+   "result": "wrong_type"
+  }
+ ],
+ "send_digest_template": [
+  {
+   "name": "order_ready v3",
+   "sig_private": "b5a86a5d9ae6b80f8d26f51385da96dcec658b7b627590baeb2a74fc178a9686",
+   "business_id": "biz_7Qm2xVd9KpL3wRt8",
+   "client_message_id": "ready-A1042",
+   "customer_ref": "cr_gIGFCthvrbQcbnZFf2ICJ-PfqQ0yylhv0Que-Ne-9W4",
+   "in_reply_to": null,
+   "section": "1074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432",
+   "digest_key": "d52553df14289c0230f22a4e285c6721a67bac21f0cc479dac3b7a2137565e06",
+   "digest": "AHKAXFOHJfuScsI8RmnippV6qG-XAmFc2yQ2rBvVoeo"
+  },
+  {
+   "name": "every value type, with in_reply_to",
+   "sig_private": "b5a86a5d9ae6b80f8d26f51385da96dcec658b7b627590baeb2a74fc178a9686",
+   "business_id": "biz_7Qm2xVd9KpL3wRt8",
+   "client_message_id": "booking-77",
+   "customer_ref": "cr_RvtmppTzLf1hFMaWLhaSbqP1eiWyzbuzHNAEL6ex6jo",
+   "in_reply_to": "5782b18687e6cf8a482fc32d2db5b196",
+   "section": "1074706c5f4230306b696e6752656d6e640001d589d771e833054cc4da11c1e8d26b379b36e6bca23ae08f20a6c413fbfde8ce0807626f6f6b696e6703000a424b2d323032362f37370364617906000a323032362d31322d3234076465706f73697405000831353030204a505905677565737402000c5a6fc3ab204ec3bac3b1657a046e6f746501001c4d657361206a756e746f2061206c612076656e74616e6120f09f8e84047061746808000a37373f6c616e673d65730670656f706c6504000134097374617274735f6174070019323032362d31322d32345432303a33303a30302d30333a3030",
+   "digest_key": "d52553df14289c0230f22a4e285c6721a67bac21f0cc479dac3b7a2137565e06",
+   "digest": "oJOGeOQ6fHOQdXPT1gPY5Px_5Uyj1JDZFatyOnaIimg"
+  },
+  {
+   "name": "the same values under v4: another digest",
+   "sig_private": "b5a86a5d9ae6b80f8d26f51385da96dcec658b7b627590baeb2a74fc178a9686",
+   "business_id": "biz_7Qm2xVd9KpL3wRt8",
+   "client_message_id": "ready-A1042",
+   "customer_ref": "cr_gIGFCthvrbQcbnZFf2ICJ-PfqQ0yylhv0Que-Ne-9W4",
+   "in_reply_to": null,
+   "section": "1074706c5f4f7234645233616479587131000455c8c39af40ca0b0fc5665e5efaf6e2bbb18832797182183f1636ee3ef0668a90508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432",
+   "digest_key": "d52553df14289c0230f22a4e285c6721a67bac21f0cc479dac3b7a2137565e06",
+   "digest": "VNQJSuc9R6NdoK6XF0HM7Z0k2wTtx35Wvsg41MMHZAY"
+  },
+  {
+   "name": "another business, same section",
+   "sig_private": "7adb19fb758b64ccbea2ffec808f6580e74e24be00ec93264260cf35a570d5a6",
+   "business_id": "biz_Zr4nY6bHc1JsTq0e",
+   "client_message_id": "ready-A1042",
+   "customer_ref": "cr_mPVtFkcy0ibvn5GX1B8JS1iWzCikchkWkfOXUv857Lc",
+   "in_reply_to": null,
+   "section": "1074706c5f4f723464523361647958713100036c9c6337ff99be61e43125d994345572ffdcd5065ac3d4a6fc0f3f6d999ab4590508637573746f6d6572020003416e61056f7264657203000541313034320872656164795f6174070014323032362d31322d32305431373a30303a30305a05746f74616c05000932342e35302045555205747261636b0800054131303432",
+   "digest_key": "078c87d5f28c1186ec2debd02ed109d214450b6ca5243f6be07f2c7343e14e8d",
+   "digest": "8WMToGOCIdVW1NYGFH8iVx75KjRZ45GVVb1_UjVvqY0"
+  },
+  {
+   "name": "label separation: these section bytes as a text message's text give send_digest_of_text instead",
+   "sig_private": "b5a86a5d9ae6b80f8d26f51385da96dcec658b7b627590baeb2a74fc178a9686",
+   "business_id": "biz_7Qm2xVd9KpL3wRt8",
+   "client_message_id": "same-bytes",
+   "customer_ref": "cr_gIGFCthvrbQcbnZFf2ICJ-PfqQ0yylhv0Que-Ne-9W4",
+   "in_reply_to": null,
+   "section": "612074656d706c6174652073656374696f6e2c2061732074657874",
+   "digest_key": "d52553df14289c0230f22a4e285c6721a67bac21f0cc479dac3b7a2137565e06",
+   "digest": "RxI3CGaocVh6-PXXHhLAvHi1zId_WYv6t_xhYLQYTQc",
+   "send_digest_of_text": "kOBkl6VQd0HUSWmSJME_pPeGroSSCjhTurLQ1NFYujc"
+  }
+ ],
+ "language_fallback": [
+  {
+   "name": "the app's language",
+   "available": [
+    "en-US",
+    "es-ES"
+   ],
+   "default_language": "en-US",
+   "app_language": "es-ES",
+   "expected": "es-ES"
+  },
+  {
+   "name": "the app's language, also the default",
+   "available": [
+    "en-US",
+    "es-ES"
+   ],
+   "default_language": "en-US",
+   "app_language": "en-US",
+   "expected": "en-US"
+  },
+  {
+   "name": "sibling en-GB → en-US",
+   "available": [
+    "en-US",
+    "es-ES"
+   ],
+   "default_language": "es-ES",
+   "app_language": "en-GB",
+   "expected": "en-US"
+  },
+  {
+   "name": "sibling en-US → en-GB",
+   "available": [
+    "en-GB",
+    "es-ES"
+   ],
+   "default_language": "es-ES",
+   "app_language": "en-US",
+   "expected": "en-GB"
+  },
+  {
+   "name": "sibling es-419 → es-ES",
+   "available": [
+    "en-US",
+    "es-ES"
+   ],
+   "default_language": "en-US",
+   "app_language": "es-419",
+   "expected": "es-ES"
+  },
+  {
+   "name": "sibling es-ES → es-419",
+   "available": [
+    "en-GB",
+    "es-419"
+   ],
+   "default_language": "en-GB",
+   "app_language": "es-ES",
+   "expected": "es-419"
+  },
+  {
+   "name": "no sibling available: the default",
+   "available": [
+    "en-US",
+    "en-GB"
+   ],
+   "default_language": "en-GB",
+   "app_language": "es-ES",
+   "expected": "en-GB"
+  },
+  {
+   "name": "en-US app, only Spanish: the default es-419",
+   "available": [
+    "es-ES",
+    "es-419"
+   ],
+   "default_language": "es-419",
+   "app_language": "en-US",
+   "expected": "es-419"
+  },
+  {
+   "name": "an app language outside the four: the default",
+   "available": [
+    "en-US",
+    "en-GB",
+    "es-ES"
+   ],
+   "default_language": "en-GB",
+   "app_language": "fr-FR",
+   "expected": "en-GB"
+  },
+  {
+   "name": "no app language: the default",
+   "available": [
+    "en-US",
+    "es-ES"
+   ],
+   "default_language": "es-ES",
+   "app_language": null,
+   "expected": "es-ES"
+  },
+  {
+   "name": "default missing from the definition: first of en-US, en-GB, es-ES, es-419",
+   "available": [
+    "es-419",
+    "en-GB"
+   ],
+   "default_language": "en-US",
+   "app_language": "fr-FR",
+   "expected": "en-GB"
+  },
+  {
+   "name": "default missing, only es-*: es-ES before es-419",
+   "available": [
+    "es-419",
+    "es-ES"
+   ],
+   "default_language": "en-US",
+   "app_language": null,
+   "expected": "es-ES"
+  },
+  {
+   "name": "default missing, one language",
+   "available": [
+    "es-419"
+   ],
+   "default_language": "en-US",
+   "app_language": "en-US",
+   "expected": "es-419"
+  }
+ ],
+ "url_buttons": [
+  {
+   "name": "approved domain, fixed URL",
+   "url": "https://shop.example.com/help",
+   "suffix": null,
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": "https://shop.example.com/help",
+   "allowed": true
+  },
+  {
+   "name": "approved domain, suffix",
+   "url": "https://shop.example.com/orders/{{track}}",
+   "suffix": "A1042",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": "https://shop.example.com/orders/A1042",
+   "allowed": true
+  },
+  {
+   "name": "suffix with a query",
+   "url": "https://shop.example.com/o?id={{track}}",
+   "suffix": "A1042&lang=es",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": "https://shop.example.com/o?id=A1042&lang=es",
+   "allowed": true
+  },
+  {
+   "name": "subdomain of an approved domain",
+   "url": "https://track.shop.example.com/{{track}}",
+   "suffix": "A1042",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": "https://track.shop.example.com/A1042",
+   "allowed": true
+  },
+  {
+   "name": "explicit port 443",
+   "url": "https://shop.example.com:443/orders/{{track}}",
+   "suffix": "A1042",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": "https://shop.example.com:443/orders/A1042",
+   "allowed": true
+  },
+  {
+   "name": "upper-case scheme and host",
+   "url": "HTTPS://Shop.Example.COM/orders/{{track}}",
+   "suffix": "A1042",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": "HTTPS://Shop.Example.COM/orders/A1042",
+   "allowed": true
+  },
+  {
+   "name": "second approved domain",
+   "url": "https://example.org/{{track}}",
+   "suffix": "x",
+   "link_domains": [
+    "shop.example.com",
+    "example.org"
+   ],
+   "final_url": "https://example.org/x",
+   "allowed": true
+  },
+  {
+   "name": "look-alike: ends with the domain's letters",
+   "url": "https://evilshop.example.com/{{track}}",
+   "suffix": "A1042",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": "https://evilshop.example.com/A1042",
+   "allowed": false
+  },
+  {
+   "name": "look-alike: the domain as a subdomain of another",
+   "url": "https://shop.example.com.evil.example/{{track}}",
+   "suffix": "A1042",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": "https://shop.example.com.evil.example/A1042",
+   "allowed": false
+  },
+  {
+   "name": "parent of the approved domain",
+   "url": "https://example.com/{{track}}",
+   "suffix": "A1042",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": "https://example.com/A1042",
+   "allowed": false
+  },
+  {
+   "name": "http",
+   "url": "http://shop.example.com/orders/{{track}}",
+   "suffix": "A1042",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": "http://shop.example.com/orders/A1042",
+   "allowed": false
+  },
+  {
+   "name": "userinfo trick",
+   "url": "https://shop.example.com@evil.example/{{track}}",
+   "suffix": "A1042",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": "https://shop.example.com@evil.example/A1042",
+   "allowed": false
+  },
+  {
+   "name": "another port",
+   "url": "https://shop.example.com:8443/{{track}}",
+   "suffix": "A1042",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": "https://shop.example.com:8443/A1042",
+   "allowed": false
+  },
+  {
+   "name": "IDN look-alike host",
+   "url": "https://shop.exаmple.com/{{track}}",
+   "suffix": "A1042",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": "https://shop.exаmple.com/A1042",
+   "allowed": false
+  },
+  {
+   "name": "suffix right after the host adds a host label",
+   "url": "https://shop.example.com{{track}}",
+   "suffix": ".evil.example/x",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": "https://shop.example.com.evil.example/x",
+   "allowed": false
+  },
+  {
+   "name": "suffix right after the host, path only",
+   "url": "https://shop.example.com{{track}}",
+   "suffix": "/orders/A1042",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": "https://shop.example.com/orders/A1042",
+   "allowed": true
+  },
+  {
+   "name": "suffix with //host stays a path",
+   "url": "https://shop.example.com/{{track}}",
+   "suffix": "//evil.example/x",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": "https://shop.example.com///evil.example/x",
+   "allowed": true
+  },
+  {
+   "name": "suffix trying userinfo: @ isn't a suffix character",
+   "url": "https://shop.example.com{{track}}",
+   "suffix": "@evil.example",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": null,
+   "allowed": false
+  },
+  {
+   "name": "suffix trying a scheme: : isn't a suffix character",
+   "url": "https://shop.example.com/r?u={{track}}",
+   "suffix": "https://evil.example",
+   "link_domains": [
+    "shop.example.com"
+   ],
+   "final_url": null,
+   "allowed": false
+  },
+  {
+   "name": "no approved domains",
+   "url": "https://shop.example.com/{{track}}",
+   "suffix": "A1042",
+   "link_domains": [],
+   "final_url": "https://shop.example.com/A1042",
+   "allowed": false
+  }
+ ]
+}
