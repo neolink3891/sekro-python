@@ -20,8 +20,8 @@ class Inbox:
 
     def poll(self, after: str | None = None, limit: int = 50) -> InboxPage:
         """``GET /v1/messages/inbox``: up to ``limit`` (1…100) events after the cursor ``after`` (an event id),
-        oldest first. Replies are decrypted and checked like webhooks; one that fails a check comes back as an
-        :class:`~sekro.types.UndecryptableMessage` (so a bad message never blocks the cursor). Keep
+        oldest first. Replies and button taps are decrypted and checked like webhooks; one that fails a check comes
+        back as an :class:`~sekro.types.UndecryptableMessage` (so a bad message never blocks the cursor). Keep
         ``next_cursor`` and dedupe on ``event.id``."""
         if not 1 <= limit <= 100:
             raise ValueError("limit is 1…100")
@@ -37,6 +37,7 @@ class Inbox:
             client.business_id,
             tuple(k for k in (client.messaging_key, *client.previous_keys) if k is not None),
             client.key_pins,
+            client.templates,
         )
         try:
             raw_events = data["events"] if isinstance(data, dict) else None

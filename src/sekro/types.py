@@ -204,9 +204,21 @@ class SentMessage:
     created_at: datetime
     status: str
     envelope_id: str  # hex of the envelope's message_id: what a reply's ``in_reply_to`` names
+    template_id: str | None = None  # send_template: the template sent (None for text, and when fallback_used)
+    template_version: int | None = None
+    fallback_used: bool = False  # send_template(fallback="text") sent a plain-text rendering instead
 
     @classmethod
-    def from_api(cls, data: Any, *, customer_ref: str, envelope_id: str) -> SentMessage:
+    def from_api(
+        cls,
+        data: Any,
+        *,
+        customer_ref: str,
+        envelope_id: str,
+        template_id: str | None = None,
+        template_version: int | None = None,
+        fallback_used: bool = False,
+    ) -> SentMessage:
         d = _mapping(data)
         return cls(
             str(d["message_id"]),
@@ -215,6 +227,9 @@ class SentMessage:
             parse_datetime(d["created_at"]),
             str(d.get("status", "accepted")),
             envelope_id,
+            template_id,
+            template_version,
+            fallback_used,
         )
 
 
@@ -262,6 +277,26 @@ class MessageReceived:
 
 
 @dataclass(frozen=True)
+class ButtonPressed:
+    """``message.button``: the user tapped a quick-reply button of a template message, decrypted and checked. Sekro
+    knows a button was tapped, never which one: ``button_id`` comes from inside the envelope."""
+
+    id: str
+    customer_ref: str = field(repr=False)
+    message_id: str
+    in_reply_to: str  # hex envelope id of the template message (see SentMessage.envelope_id)
+    template_id: str
+    template_version: int
+    button_id: str
+    created_at: datetime
+    envelope_id: str = ""  # hex of this reply's envelope message_id
+    sent_at_ms: int = 0  # the sender's clock (inner created_at_ms); order by created_at
+    sender_key_version: int = 0
+    sender_key_changed: bool = False  # a KeyPinStore had another key pinned for this customer
+    type: Literal["message.button"] = "message.button"
+
+
+@dataclass(frozen=True)
 class MessageDelivered:
     """``message.delivered``: the first of the user's devices fetched the message."""
 
@@ -299,7 +334,7 @@ class WebhookTest:
 
 @dataclass(frozen=True)
 class UndecryptableMessage:
-    """Inbox only: a ``message.received`` event that failed a reading rule (``reason`` as
+    """Inbox only: a ``message.received`` or ``message.button`` event that failed a reading rule (``reason`` as
     :class:`~sekro.errors.MessageDecryptionError`). Webhooks raise instead."""
 
     id: str
@@ -322,7 +357,13 @@ class UnknownEvent:
 
 
 Event: TypeAlias = (
-    MessageReceived | MessageDelivered | ConsentRevoked | WebhookTest | UndecryptableMessage | UnknownEvent
+    MessageReceived
+    | ButtonPressed
+    | MessageDelivered
+    | ConsentRevoked
+    | WebhookTest
+    | UndecryptableMessage
+    | UnknownEvent
 )
 
 

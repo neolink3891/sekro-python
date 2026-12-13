@@ -54,6 +54,34 @@ class TextTooLong(InvalidText):
     """The text is over 1,000 characters (code points) or 4,000 bytes of UTF-8."""
 
 
+class TemplateValueError(SekroError, ValueError):
+    """A template value was refused before anything was sent: ``name`` is the placeholder (``None`` for the message as a
+    whole) and ``reason`` one of ``missing``, ``unexpected``, ``wrong_type``, ``too_long``, ``newline``,
+    ``control_character``, ``bidi_control``, ``invalid_value``, ``too_many_decimals``, ``naive_datetime``,
+    ``link_not_allowed`` (a link that isn't https on an approved link domain), ``url_not_allowed`` (a URL button's
+    final URL isn't on an approved domain), ``too_many_values`` or ``rendered_too_long``. The value itself is never
+    in the message."""
+
+    def __init__(self, name: str | None, reason: str) -> None:
+        where = f"template value {name!r}" if name is not None else "template message"
+        super().__init__(f"{where} refused: {reason}")
+        self.name = name
+        self.reason = reason
+
+
+class TemplateIntegrityError(SekroError):
+    """The API returned a template whose definition doesn't match its ``template_digest`` (SHA-256 of its canonical
+    JSON), or another template than the one asked for. Nothing is sent with it."""
+
+
+def _detail_reason(details: Any) -> str | None:
+    if isinstance(details, dict):
+        reason = details.get("reason")
+        if isinstance(reason, str):
+            return reason
+    return None
+
+
 class TransportError(SekroError):
     """The request couldn't be completed (connection error or timeout), after the allowed retries."""
 
@@ -152,7 +180,13 @@ class PurposeNotMessaging(APIError):
 
 
 class RecipientAppOutdated(APIError):
-    pass
+    """The user's app can't receive this message yet. ``reason``: ``"templates_unsupported"`` when none of their
+    devices runs an app that shows templates (``send_template(..., fallback="text")`` sends a plain-text rendering
+    instead), else ``None`` (no usable messaging key for this consent)."""
+
+    @property
+    def reason(self) -> str | None:
+        return _detail_reason(self.details)
 
 
 class RecipientKeyChanged(APIError):
@@ -211,6 +245,21 @@ class UpstreamUnavailable(APIError):
     pass
 
 
+class TemplateNotFound(APIError):
+    """No template with this id or name (and version) for this business."""
+
+
+class TemplateNotSendable(APIError):
+    """The template version can't be sent: ``reason`` is ``not_approved``, ``superseded`` (a newer version was approved
+    more than 24 h ago) or ``retired``."""
+
+    @property
+    def reason(self) -> str | None:
+        if self.error_code == "template_retired":
+            return "retired"
+        return _detail_reason(self.details)
+
+
 ERROR_CLASSES: dict[str, type[APIError]] = {
     "invalid_api_key": InvalidApiKey,
     "business_suspended": BusinessSuspended,
@@ -230,6 +279,9 @@ ERROR_CLASSES: dict[str, type[APIError]] = {
     "invalid_envelope": InvalidEnvelope,
     "invalid_messaging_key": InvalidMessagingKey,
     "upstream_unavailable": UpstreamUnavailable,
+    "template_not_found": TemplateNotFound,
+    "template_not_sendable": TemplateNotSendable,
+    "template_retired": TemplateNotSendable,
 }
 
 

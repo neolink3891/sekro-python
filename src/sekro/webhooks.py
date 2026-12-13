@@ -21,17 +21,21 @@ from typing import TYPE_CHECKING, Any, Protocol, TypeAlias, runtime_checkable
 
 from .crypto._ec import b64decode, key_id, key_id_bytes, public_from_x963
 from .crypto.body import DIRECTION_TO_BUSINESS
-from .crypto.business import open_business_message
+from .crypto.business import OpenedMessage, open_business_message
+from .crypto.template import KIND_BUTTON, KIND_TEXT
 from .errors import (
     ConfigurationError,
     MessageDecryptionError,
     MessagingKeyRequired,
+    TemplateNotFound,
     WebhookPayloadError,
     WebhookSignatureError,
     WebhookTimestampError,
 )
 from .keys import MessagingKey
+from .templates import TemplateSource
 from .types import (
+    ButtonPressed,
     ConsentRevoked,
     Event,
     MessageDelivered,
@@ -290,11 +294,13 @@ def verify_signature(
 
 @dataclass(frozen=True)
 class Opener:
-    """What opening ``message.received`` needs: this business's id and KA private keys (current first)."""
+    """What opening ``message.received`` / ``message.button`` needs: this business's id and KA private keys (current
+    first); for ``message.button``, where to read template versions (``client.templates``)."""
 
     business_id: str | None
     keys: tuple[MessagingKey, ...]
     key_pins: KeyPinStore | None = None
+    templates: TemplateSource | None = None
 
 
 def _str(data: Mapping[str, Any], name: str) -> str:
@@ -304,16 +310,17 @@ def _str(data: Mapping[str, Any], name: str) -> str:
     return value
 
 
-def _open_received(event_id: str, created_at: Any, data: Mapping[str, Any], opener: Opener) -> MessageReceived:
+def _open_reply(
+    event_id: str, data: Mapping[str, Any], opener: Opener, kind: int
+) -> tuple[str, str, SenderKey, OpenedMessage]:
     customer_ref = _str(data, "customer_ref")
     message_id = _str(data, "message_id")
     envelope_text = _str(data, "envelope")
     sender = SenderKey.from_api(data.get("sender_key"))
-    created = parse_datetime(data.get("created_at", created_at))
     if not opener.keys:
-        raise MessagingKeyRequired("a messaging key is needed to read message.received")
+        raise MessagingKeyRequired("a messaging key is needed to read replies")
     if not opener.business_id:
-        raise ConfigurationError("business_id is needed to read message.received")
+        raise ConfigurationError("business_id is needed to read replies")
     try:
         try:
             envelope = b64decode(envelope_text)
@@ -334,11 +341,18 @@ def _open_received(event_id: str, created_at: Any, data: Mapping[str, Any], open
             direction=DIRECTION_TO_BUSINESS,
             business_id=opener.business_id,
             customer_ref=customer_ref,
+            kinds=(kind,),
         )
     except MessageDecryptionError as exc:
         exc.event_id = event_id
         exc.message_id = message_id
         raise
+    return customer_ref, message_id, sender, opened
+
+
+def _open_received(event_id: str, created_at: Any, data: Mapping[str, Any], opener: Opener) -> MessageReceived:
+    created = parse_datetime(data.get("created_at", created_at))
+    customer_ref, message_id, sender, opened = _open_reply(event_id, data, opener, KIND_TEXT)
     changed = _check_pin(opener.key_pins, customer_ref, sender)
     return MessageReceived(
         id=event_id,
@@ -346,6 +360,43 @@ def _open_received(event_id: str, created_at: Any, data: Mapping[str, Any], open
         message_id=message_id,
         text=opened.text,
         in_reply_to=opened.in_reply_to.hex() if opened.in_reply_to else None,
+        created_at=created,
+        envelope_id=opened.message_id.hex(),
+        sent_at_ms=opened.created_at_ms,
+        sender_key_version=sender.key_version,
+        sender_key_changed=changed,
+    )
+
+
+def _open_button(event_id: str, created_at: Any, data: Mapping[str, Any], opener: Opener) -> ButtonPressed:
+    """``message.button``: a body v2 kind 3, then rule 6 as far as the SDK can check it: the button is a quick reply
+    of that template version (one of this business's templates, its digest checked)."""
+    created = parse_datetime(data.get("created_at", created_at))
+    if opener.templates is None:
+        raise ConfigurationError("reading message.button needs templates (client.templates)")
+    customer_ref, message_id, sender, opened = _open_reply(event_id, data, opener, KIND_BUTTON)
+    button = opened.button
+    assert button is not None and opened.in_reply_to is not None
+    try:
+        template = opener.templates.get(button.template_id, version=button.version)
+        if button.button_id not in template.quick_reply_ids():
+            raise MessageDecryptionError("malformed", "not a quick-reply button of that template version")
+    except TemplateNotFound:
+        exc = MessageDecryptionError("malformed", "the button names no template of this business")
+        exc.event_id, exc.message_id = event_id, message_id
+        raise exc from None
+    except MessageDecryptionError as exc:
+        exc.event_id, exc.message_id = event_id, message_id
+        raise
+    changed = _check_pin(opener.key_pins, customer_ref, sender)
+    return ButtonPressed(
+        id=event_id,
+        customer_ref=customer_ref,
+        message_id=message_id,
+        in_reply_to=opened.in_reply_to.hex(),
+        template_id=button.template_id,
+        template_version=button.version,
+        button_id=button.button_id,
         created_at=created,
         envelope_id=opened.message_id.hex(),
         sent_at_ms=opened.created_at_ms,
@@ -375,8 +426,10 @@ def event_from_dict(event: Any, opener: Opener, *, on_decryption_error: str = "r
             dict(data),
         )
     created_at = parse_datetime(created_raw)
-    if event_type == "message.received":
+    if event_type in ("message.received", "message.button"):
         try:
+            if event_type == "message.button":
+                return _open_button(event_id, created_raw, data, opener)
             return _open_received(event_id, created_raw, data, opener)
         except MessageDecryptionError as exc:
             if on_decryption_error != "wrap":
@@ -425,13 +478,15 @@ def parse(
     previous_keys: Sequence[MessagingKey] = (),
     business_id: str | None = None,
     key_pins: KeyPinStore | None = None,
+    templates: TemplateSource | None = None,
     now: float | None = None,
 ) -> Event:
     """Verifies and parses a webhook delivery without a :class:`~sekro.Client`.
 
     ``headers``: the request headers as your framework gives them (``request.headers`` in Flask, FastAPI, Django…)
     or a plain dict; names are matched case-insensitively; ``body``: the RAW body bytes, before
-    any JSON parsing. ``message.received`` needs ``messaging_key`` (+ ``previous_keys``) and ``business_id``."""
+    any JSON parsing. ``message.received`` needs ``messaging_key`` (+ ``previous_keys``) and ``business_id``;
+    ``message.button`` also ``templates`` (a :class:`~sekro.templates.Templates`, e.g. ``client.templates``)."""
     verify_signature(
         _header(headers, SIGNATURE_HEADER),
         body,
@@ -449,7 +504,7 @@ def parse(
         raise WebhookPayloadError("Sekro-Event-Id doesn't match the event")
     keys = tuple(k for k in (messaging_key, *previous_keys) if k is not None)
     try:
-        return event_from_dict(payload, Opener(business_id, keys, key_pins))
+        return event_from_dict(payload, Opener(business_id, keys, key_pins, templates))
     except (ValueError, KeyError, TypeError) as exc:
         if isinstance(exc, (MessageDecryptionError, ConfigurationError)):
             raise
@@ -474,7 +529,8 @@ class Webhooks:
         now: float | None = None,
     ) -> Event:
         """Checks the signature (constant time) and the replay window, then returns the typed event; replies
-        (``message.received``) are decrypted with the client's keys (current + previous) and checked."""
+        (``message.received``) and button taps (``message.button``) are decrypted with the client's keys (current +
+        previous) and checked."""
         client = self._client
         return parse(
             headers,
@@ -486,6 +542,7 @@ class Webhooks:
             previous_keys=client.previous_keys,
             business_id=client.business_id,
             key_pins=key_pins if key_pins is not None else client.key_pins,
+            templates=client.templates,
             now=now,
         )
 

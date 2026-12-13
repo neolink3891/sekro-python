@@ -11,7 +11,7 @@ Verify Sekro users, and exchange end-to-end encrypted messages with the ones who
     )
 """
 
-from . import crypto, keys, webhooks
+from . import crypto, keys, templates, webhooks
 from ._version import __version__
 from .client import Client
 from .errors import (
@@ -40,6 +40,10 @@ from .errors import (
     RecipientAppOutdated,
     RecipientKeyChanged,
     SekroError,
+    TemplateIntegrityError,
+    TemplateNotFound,
+    TemplateNotSendable,
+    TemplateValueError,
     TextTooLong,
     TransportError,
     UpstreamUnavailable,
@@ -50,8 +54,10 @@ from .errors import (
     WebhookTimestampError,
 )
 from .keys import MessagingKey
+from .templates import Amount, Placeholder, Template, TemplateButton, TemplateSummary
 from .types import (
     BusinessKeys,
+    ButtonPressed,
     Consent,
     ConsentRevoked,
     ConsentStatus,
@@ -74,9 +80,11 @@ from .webhooks import InMemoryKeyPinStore, JSONFileKeyPinStore, KeyPinStore, Pin
 
 __all__ = [
     "APIError",
+    "Amount",
     "BusinessKeyChanged",
     "BusinessKeys",
     "BusinessSuspended",
+    "ButtonPressed",
     "Client",
     "ConfigurationError",
     "Consent",
@@ -107,6 +115,7 @@ __all__ = [
     "MessagingPaused",
     "NoConsent",
     "PinnedKey",
+    "Placeholder",
     "PurposeNotApproved",
     "PurposeNotMessaging",
     "RateLimited",
@@ -117,6 +126,13 @@ __all__ = [
     "SekroError",
     "SenderKey",
     "SentMessage",
+    "Template",
+    "TemplateButton",
+    "TemplateIntegrityError",
+    "TemplateNotFound",
+    "TemplateNotSendable",
+    "TemplateSummary",
+    "TemplateValueError",
     "TextTooLong",
     "TransportError",
     "UndecryptableMessage",
@@ -133,5 +149,6 @@ __all__ = [
     "__version__",
     "crypto",
     "keys",
+    "templates",
     "webhooks",
 ]

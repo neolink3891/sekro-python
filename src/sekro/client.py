@@ -15,6 +15,7 @@ from .errors import ConfigurationError, MessagingKeyMismatch, MessagingKeyMissin
 from .inbox import Inbox
 from .keys import Keys, MessagingKey
 from .messages import Messages
+from .templates import Templates
 from .types import BusinessKeys, RegisteredKey
 from .verifications import Verifications
 from .webhooks import KeyPinStore, Webhooks
@@ -60,6 +61,7 @@ class Client:
         self._lock = threading.Lock()
         self._business_key: RegisteredKey | None = None
         self.keys = Keys(self)
+        self.templates = Templates(self)
         self.messages = Messages(self)
         self.webhooks = Webhooks(self)
         self.inbox = Inbox(self)
