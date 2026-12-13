@@ -363,7 +363,7 @@ Envelope, recipients, signer and signature are those of §5–§6; only the body
 
 Then step 5 of §7 (body binding). What Sekro sees: the plain metadata of a send names the template id and version (so
 the kind of message), and a reply's event type says it was a button tap. **Sekro sees which approved template was
-used, never the details inside it**; it knows a button was tapped, never which button.
+used, never the details inside it.** Sekro knows a button was tapped, never which button.
 
 ## 13. Template value forms
 

@@ -1,5 +1,5 @@
 """The example shop end to end against the fake API: notify the seller, the seller replies OK through a webhook,
-the order is accepted; a revoked consent stops messages."""
+the order is accepted; a revoked consent stops messages; send_template.py and a quick-reply tap (ButtonPressed)."""
 
 from __future__ import annotations
 
@@ -7,13 +7,16 @@ import importlib.util
 import json
 import sys
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+
+import pytest
 
 from sekro import Client, MessagingKey, webhooks
 from sekro.crypto._ec import b64encode
 
-from .conftest import FakeAPI, User
+from .conftest import TEMPLATE_ID, FakeAPI, User, order_ready
 
 EXAMPLES = Path(__file__).resolve().parents[1] / "examples"
 SECRET = "skwh_" + "E" * 43
@@ -78,3 +81,47 @@ def test_order_flow(client: Client, fake: FakeAPI, messaging_key: MessagingKey) 
     }
     shop.handle(client.webhooks.parse(*_deliver(revoked), SECRET))
     assert bob.ref in shop.stopped_sellers
+
+
+def _example(name: str) -> Any:
+    _shop_module()
+    spec = importlib.util.spec_from_file_location(name, EXAMPLES / f"{name}.py")
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_template_flow(
+    client: Client,
+    make_client: Callable[..., Client],
+    fake: FakeAPI,
+    messaging_key: MessagingKey,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """send_template.py sends order_ready; the customer taps "I'll collect it"; the webhook's shop sees it."""
+    fake.add_template(order_ready())
+    bob = User("bob")
+    send_template = _example("send_template")
+    send_template.client_from_env = make_client  # main() closes it
+    assert send_template.main(bob.ref) == 0
+    out = capsys.readouterr().out
+    assert out.startswith("Order A1042 is ready\n") and "with template v1" in out
+    opened = fake.opened[-1]
+    assert opened.kind == 2 and opened.template.template_id == TEMPLATE_ID
+
+    shop_mod = sys.modules["shop"]
+    shop = shop_mod.Shop(template_ids={TEMPLATE_ID})
+    order = shop_mod.Order(number="A1042", seller_ref=bob.ref, items=2, status="ready")
+    order.envelope_id = opened.message_id.hex()
+    shop.orders[order.number] = order
+    event = fake.button_event(bob, messaging_key, 1, opened, "confirm")
+    shop.handle(client.webhooks.parse(*_deliver(event), SECRET))
+    assert order.status == "collecting"
+
+    fake.idempotency.clear()  # over 24 h later (the script's client_message_id is per order)
+    alice = User("alice")
+    fake.old_apps.add(alice.ref)  # no app that shows templates: the plain-text fallback
+    assert send_template.main(alice.ref) == 0
+    assert "as plain text" in capsys.readouterr().out
+    assert fake.opened[-1].kind == 1 and "Track order: https://shop.example.com/orders/A1042" in fake.opened[-1].text

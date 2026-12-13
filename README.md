@@ -118,8 +118,8 @@ async def sekro_webhook(request):
 Pass `request.headers` as your framework gives it (Flask / Werkzeug, FastAPI / Starlette, Django, aiohttp, or a plain
 dict): header names are matched case-insensitively. `parse` checks the `Sekro-Signature` HMAC in constant time and the replay window (300 s), then decrypts
 `message.received` with your keys, verifies the user's signature and checks the message belongs to your business and
-that customer. Events: `MessageReceived`, `MessageDelivered`, `ConsentRevoked`, `WebhookTest`, and `UnknownEvent` for
-newer types. During a secret rotation pass `previous_secret=`. Without a client:
+that customer. Events: `MessageReceived`, `ButtonPressed` (§5), `MessageDelivered`, `ConsentRevoked`, `WebhookTest`,
+and `UnknownEvent` for newer types. During a secret rotation pass `previous_secret=`. Without a client:
 `sekro.webhooks.parse(headers, body, secret, messaging_key=…, business_id=…)`.
 
 Optional key pinning: `Client(..., key_pins=JSONFileKeyPinStore("pins.json"))` warns (and sets
@@ -136,23 +136,88 @@ for event in client.inbox.iter(after=cursor):
 
 A reply that fails a check comes back as `UndecryptableMessage` so it never blocks the cursor.
 
+### 5. Templates
+
+Templates are wording approved by Sekro (headers, body, footer, buttons, in up to four languages: en-US, en-GB,
+es-ES, es-419) with typed placeholders. You create them in the Business Suite (Messaging › Templates); Sekro reviews
+each version. **Sekro sees which approved template was used, never the details inside it.** The values are encrypted
+with the message, and each message is signed over a digest of the exact approved wording, so the app shows only that
+wording.
+
+```python
+from datetime import datetime, timezone
+from sekro import Amount
+
+values = {"customer": "Ana", "order": "A1042", "total": Amount("24.50", "EUR"),
+          "ready_at": datetime(2026, 12, 20, 17, 0, tzinfo=timezone.utc), "track": "A1042"}
+tpl = client.templates.get("order_ready")            # current approved version; digest checked, cached
+print(tpl.render(values, "es-ES"))                    # the text a user would read (previews, your logs)
+sent = client.messages.send_template(
+    customer_ref,
+    "order_ready",                                    # a name, a tpl_ id, or tpl
+    values,
+    client_message_id="ready-A1042",                  # optional, idempotent as send()
+    fallback="text",                                  # optional, see below
+)
+```
+
+- **Values** by placeholder type: `text` / `name` / `reference` / `url_suffix` → `str`; `number` → `int`, `Decimal`
+  (or its canonical `str`); `amount` → `Amount(value, currency)` (`str` / `int` / `Decimal`, never a float; at most
+  the currency's decimals: `Amount("24.505", "EUR")` is refused, never rounded); `date` → `date`; `datetime` → an
+  **aware** `datetime` (naive ones are refused). Everything is checked before anything is sent: missing or extra
+  values, wrong types, lengths, characters, and links: a value may hold a link only if it's `https` on one of your
+  approved link domains, and a URL button's final address must stay on them. Failures raise
+  `TemplateValueError(name, reason)` (the value itself is never in the message).
+- **Versions**: the current approved version is sent. When a newer version is approved, the previous one stays
+  sendable for 24 hours; after that `send_template` retries once with the current version if its placeholders are
+  the same, else raises `TemplateNotSendable` (`reason`: `not_approved`, `superseded`, `retired`).
+  `TemplateNotFound` for an unknown name or id. A definition that doesn't match its digest raises
+  `TemplateIntegrityError` and nothing is sent.
+- **Older apps**: users need Sekro 1.0.20 to see templates. If none of their devices has it, the send raises
+  `RecipientAppOutdated` with `reason == "templates_unsupported"`. With `fallback="text"`, the SDK sends
+  `render(values, fallback_language or the template's default)` as a plain text message instead (quick replies listed
+  as "Reply with: I'll collect it / Change time", URL buttons as "Track order: https://…"; at most 1,000 characters,
+  else `TextTooLong`) and returns `SentMessage(..., fallback_used=True)`. Buttons can't be tapped on that text; free
+  text replies still come back.
+- **Button taps** arrive as `ButtonPressed` (webhooks and the inbox), after the SDK decrypted the reply and checked
+  the button is a quick reply of that template version. Sekro knows a button was tapped, never which button: the
+  `button_id` is inside the envelope.
+
+```python
+from sekro import ButtonPressed
+
+if isinstance(event, ButtonPressed):
+    order = order_for_message(event.customer_ref, event.in_reply_to)   # the SentMessage.envelope_id you stored
+    if event.button_id == "confirm":                                   # the button ids of your template
+        mark_collecting(order)
+```
+
+`ButtonPressed(id, customer_ref, message_id, in_reply_to, template_id, template_version, button_id, created_at)`; one
+tap per message (the app disables the buttons after the first). `sekro.webhooks.parse` without a client needs
+`templates=client.templates` to read button taps.
+
 ## Errors
 
 Every error is a `SekroError`. API errors are `APIError(status, error_code, message, details, request_id)`, with one
 subclass per code: `InvalidApiKey`, `BusinessSuspended`, `RateLimited` (`retry_after`), `ValidationError`,
 `PurposeNotApproved`, `NoConsent`, `PurposeNotMessaging`, `RecipientAppOutdated`, `RecipientKeyChanged`,
 `BusinessKeyChanged`, `MessagingNotEnabled`, `MessagingPaused`, `MessagingKeyMissing`, `IdempotencyConflict`,
-`InvalidEnvelope`, `InvalidMessagingKey`, `UpstreamUnavailable`; an unknown code is a plain `APIError`. Local errors:
-`TransportError`, `MessagingKeyRequired`, `ConfigurationError`, `TextTooLong` / `InvalidText`, the webhook errors and
+`InvalidEnvelope`, `InvalidMessagingKey`, `UpstreamUnavailable`, `TemplateNotFound`, `TemplateNotSendable`
+(`reason`); `RecipientAppOutdated.reason` is `"templates_unsupported"` for templates. An unknown code is a plain
+`APIError`. Local errors: `TransportError`, `MessagingKeyRequired`, `ConfigurationError`, `TextTooLong` /
+`InvalidText`, `TemplateValueError(name, reason)`, `TemplateIntegrityError`, the webhook errors and
 `MessageDecryptionError(reason)`.
 
 Retries: 429 (honouring `Retry-After` up to 60 s), 5xx and connection errors are retried with exponential backoff and
-full jitter (`max_retries=3`), **only for safe calls**: reads, `messages.send` (idempotent through
-`client_message_id`) and key registration. `verifications.create` and `check` are retried only on 429 and on a
+full jitter (`max_retries=3`), **only for safe calls**: reads, `messages.send` and `send_template` (idempotent
+through `client_message_id`) and key registration. `verifications.create` and `check` are retried only on 429 and on a
 connection error before the request was sent.
 
-## Security notes
+## Privacy and security notes
 
+- What Sekro sees: who you message and when, never the content (texts and template values are end-to-end
+  encrypted). For templates, **Sekro sees which approved template was used, never the details inside it.** When a
+  user taps a quick-reply button, Sekro knows a button was tapped, never which button.
 - Keep the messaging key PEM and the API key **out of your repository** and out of logs; load them from a secret
   store or environment variables. The SDK never logs them, nor texts or `customer_ref`s (its logger, `sekro`, writes
   method, path template, status and duration).
@@ -163,7 +228,8 @@ connection error before the request was sent.
 ## Examples
 
 [`examples/`](examples/): a fictional shop that notifies its seller of a confirmed order and handles the reply —
-`send_order.py`, `fastapi_webhook.py`, `flask_webhook.py`, `poll_inbox.py`.
+`send_order.py`, `fastapi_webhook.py`, `flask_webhook.py`, `poll_inbox.py` — and tells a customer their order is
+ready with the `order_ready` template (`send_template.py`; `fastapi_webhook.py` handles the `ButtonPressed` taps).
 
 ## Development
 
